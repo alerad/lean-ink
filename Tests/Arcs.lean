@@ -34,6 +34,11 @@ example : a.support ∪ a.complement.support = a.circle.locus :=
 
 example (t : Time) : a.On (followArc a t) := followArc_on a (by norm_num [CircularArc.Valid,Circle.On,dist2,a,unit]) t
 
+example : (sweepArc a.complement).sweptSupport = (draw a.complement).support :=
+  sweptSupport_sweepArc _ (by decide +kernel)
+example : (sweepArc zeroArc).sweptSupport = (draw zeroArc).support :=
+  sweptSupport_sweepArc _ (by decide +kernel)
+
 def demo := sweepArc a.complement + (followArc a.complement).map (fun p => (point p).red)
 #animate demo with {playback := .once, fps := 12}
 #explore ((draw a).blue.ref "arc")

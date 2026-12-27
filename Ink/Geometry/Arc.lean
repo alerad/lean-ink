@@ -94,5 +94,43 @@ theorem complement_union (h : a.start ≠ a.finish) :
   simp only [support, Set.mem_union, Set.mem_ofPred_eq, On, complement, Circle.locus]
   cases a.direction <;> simp [Direction.reverse, Direction.accepts, h] <;> grind
 
+/-- Stopping at any point on an arc cannot add points to the stroke. -/
+theorem prefix_support_subset [IsStrictOrderedRing K] (h : a.Valid) {q : Point K}
+    (hq : a.On q) : ({a with finish := q} : CircularArc K).support ⊆ a.support := by
+  intro p hp
+  by_cases he : a.start = q
+  · exact (hp.2.1 he).symm ▸ a.on_start h
+  have pos : 0 < dist2 a.start q := by
+    unfold dist2
+    by_cases hx : q.x = a.start.x
+    · have hy : q.y ≠ a.start.y := fun hy => he (by ext <;> simp [hx,hy])
+      exact add_pos_of_nonneg_of_pos (sq_nonneg _) (sq_pos_of_ne_zero (sub_ne_zero.mpr hy))
+    · exact add_pos_of_pos_of_nonneg (sq_pos_of_ne_zero (sub_ne_zero.mpr hx)) (sq_nonneg _)
+  -- For points on one circle, squared chord lengths weight the two orientations.
+  have e : orient a.start a.finish p * dist2 a.start q =
+      orient a.start a.finish q * dist2 a.start p +
+      orient a.start q p * dist2 a.start a.finish := by
+    have eq (x : Point K) (hx : a.circle.On x) :
+        dist2 a.start x = 2 * ((a.circle.center.x-a.start.x)*(x.x-a.start.x) +
+          (a.circle.center.y-a.start.y)*(x.y-a.start.y)) := by
+      have hx' := hx.trans h.1.symm
+      unfold dist2 at hx' ⊢
+      linear_combination hx'
+    rw [eq q hq.1, eq p hp.1, eq _ h.2]
+    unfold orient
+    ring
+  refine ⟨hp.1, fun hf => (he (hq.2.1 hf).symm).elim, ?_⟩
+  have h₁ := hq.2.2
+  have h₂ : a.direction.accepts (orient a.start q p) := hp.2.2
+  have np : 0 ≤ dist2 a.start p := by unfold dist2; positivity
+  have nf : 0 ≤ dist2 a.start a.finish := by unfold dist2; positivity
+  cases hd : a.direction <;> simp only [hd, Direction.accepts] at h₁ h₂ ⊢
+  · apply nonneg_of_mul_nonneg_left _ pos
+    rw [e]
+    exact add_nonneg (mul_nonneg h₁ np) (mul_nonneg h₂ nf)
+  · apply nonpos_of_mul_nonpos_left _ pos
+    rw [e]
+    exact add_nonpos (mul_nonpos_of_nonpos_of_nonneg h₁ np) (mul_nonpos_of_nonpos_of_nonneg h₂ nf)
+
 end CircularArc
 end Ink

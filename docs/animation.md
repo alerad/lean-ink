@@ -141,7 +141,13 @@ example (t : Time) : exampleArc.On (followArc exampleArc t) :=
 ```
 
 `followArc` moves a point; `sweepArc` draws a single growing circular arc.
-It interpolates between the starting tangent and the chord, not at uniform
+For a valid arc, `Animation.sweepArc_support_subset` puts each frame inside
+the chosen arc. The final frame contains the entire arc, so
+`Animation.sweptSupport_sweepArc` gives
+`(sweepArc a).sweptSupport = (draw a).support`. This is a statement about
+accumulated strokes, not about the range of the moving point.
+
+The endpoint interpolates between the starting tangent and the chord, not at uniform
 angular speed. The complementary arc takes the other route. Use `.once`
 to include the exact final state, or hold the end for loops.
 

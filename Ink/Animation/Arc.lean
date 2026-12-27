@@ -138,4 +138,21 @@ theorem followCircle_on_circle (c : Circle K) (p : Point K) (d : Direction)
   split
   · exact followArc_on_circle ⟨c,p,_,d⟩ ⟨h,hq⟩ _
   · exact followArc_on_circle ⟨c,_,p,d⟩ ⟨hq,h⟩ _
+
+variable [LinearOrder K] [IsStrictOrderedRing K]
+
+/-- Each frame is a prefix of the selected arc, including for major arcs. -/
+theorem sweepArc_support_subset (a : CircularArc K) (h : a.Valid) (t : Time) :
+    (sweepArc a t).support ⊆ (draw a).support := by
+  change (Figure.arc _).support ⊆ (Figure.arc a).support
+  simpa [Figure.support, Figure.geometry, Figure.arc, mark, Geometry.support] using
+    a.prefix_support_subset h (followArc_on a h t)
+
+/-- The accumulated stroke is exact. Coverage uses the final frame, not
+surjectivity of the moving endpoint. -/
+theorem sweptSupport_sweepArc (a : CircularArc K) (h : a.Valid) :
+    (sweepArc a).sweptSupport = (draw a).support := by
+  apply Set.Subset.antisymm (Set.iUnion_subset (sweepArc_support_subset a h))
+  rw [← sweepArc_finish a]
+  exact (sweepArc a).sample_support_subset Time.finish
 end Ink.Animation
