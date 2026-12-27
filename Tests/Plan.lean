@@ -108,17 +108,17 @@ def twoBisectorsPlan : Plan String :=
 
 -- 1. End-of-plan retirement: expanded group as the entire plan leaves zero guide marks on last frame.
 #guard
-  match bisectABPrefab.plan.applyScope Scope.guided with
+  match bisectABPrefab.plan.compile Scope.guided with
   | .error _ => false
   | .ok rewritten =>
-    match rewritten.toSceneTimeline 10 (.retireFade (1/4)), rewritten.finalDrawing (.retireFade (1/4)) with
-    | .ok tl, .ok final =>
+    match rewritten.toSceneTimeline 10 with
+    | .ok tl =>
       match tl.frames.back? with
-      | some last => last.value.drawing.geometry == final.geometry &&
+      | some last => last.value.drawing.geometry == rewritten.finalDrawing.geometry &&
                      !(last.value.drawing.references.contains "bisect_AB_c1") &&
                      !(last.value.drawing.references.contains "bisect_AB_c2")
       | none => false
-    | _, _ => false
+    | _ => false
 
 -- 2. Nested group ownership: inner group retires only inner guides; outer group retires outer guides.
 def nestedPlan : Plan String :=
@@ -134,10 +134,10 @@ def nestedPlan : Plan String :=
     ]
 
 #guard
-  match nestedPlan.applyScope Scope.full with
+  match nestedPlan.compile Scope.full with
   | .error _ => false
   | .ok rewritten =>
-    match rewritten.toSceneTimeline 4 (.retireFade (1/4)) with
+    match rewritten.toSceneTimeline 4 with
     | .ok tl =>
       -- During the outer claim (after inner retired, before outer retired), g_outer is still visible
       -- and g_inner is gone; at the final frame, both guides are gone.
@@ -156,32 +156,32 @@ def nestedPlan : Plan String :=
 -- 3. Multi-instance toggling & validation errors (duplicate id, unknown focus, non-positive duration).
 #guard
   let dup : Plan String := .seq [bisectABPrefab.plan, bisectABPrefab.plan]
-  match dup.applyScope Scope.overview with
+  match dup.compile Scope.overview with
   | .error _ => true
   | .ok _ => false
 
 #guard
-  match twoBisectorsPlan.applyScope (Scope.focusOn "does_not_exist") with
+  match twoBisectorsPlan.compile (Scope.focusOn "does_not_exist") with
   | .error _ => true
   | .ok _ => false
 
 #guard
   let badDur : Plan String := .step { kind := .given, duration := 0, clip := Animation.constant 0 }
-  match badDur.applyScope Scope.overview with
+  match badDur.compile Scope.overview with
   | .error _ => true
   | .ok _ => false
 
 -- 4. LOD Scope Invariance & metadata propagation across overview, oneBisection, and full.
 #guard
-  let ov := twoBisectorsPlan.applyScope Scope.overview
-  let one := twoBisectorsPlan.applyScope (Scope.expand "bisect_AB")
-  let full := twoBisectorsPlan.applyScope Scope.full
+  let ov := twoBisectorsPlan.compile Scope.overview
+  let one := twoBisectorsPlan.compile (Scope.expand "bisect_AB")
+  let full := twoBisectorsPlan.compile Scope.full
   match ov, one, full with
   | .ok pOv, .ok pOne, .ok pFull =>
-    match pOv.finalDrawing .hide, pOne.finalDrawing (.retireFade (1/4)), pFull.finalDrawing (.retireFade (1/4)),
-          pOv.totalDuration .hide, pOne.totalDuration (.retireFade (1/4)), pFull.totalDuration (.retireFade (1/4)),
-          pOne.toSceneTimeline 8 (.retireFade (1/4)) with
-    | .ok fOv, .ok fOne, .ok fFull, .ok dOv, .ok dOne, .ok dFull, .ok tlOne =>
+    let (fOv, fOne, fFull) := (pOv.finalDrawing, pOne.finalDrawing, pFull.finalDrawing)
+    let (dOv, dOne, dFull) := (pOv.totalDuration, pOne.totalDuration, pFull.totalDuration)
+    match pOne.toSceneTimeline 8 with
+    | .ok tlOne =>
       let declsOk := match tlOne.frames.back? with
         | some last => last.value.declarations.any fun (_, n) => n == ``perp_bisector_mem
         | none => false
@@ -189,19 +189,105 @@ def nestedPlan : Plan String :=
       fOne.geometry == fFull.geometry &&
       dOv == 3 && dOne == (11/2 + 1/4) && dFull == (8 + 1/2) &&
       declsOk
-    | _, _, _, _, _, _, _ => false
+    | _ => false
   | _, _, _ => false
 
 -- 5. Excerpt focus mode: focuses on bisect_AB with prerequisite A, B and drops bisect_BC.
 #guard
-  match twoBisectorsPlan.applyScope (Scope.focusOn "bisect_AB") with
+  match twoBisectorsPlan.compile (Scope.focusOn "bisect_AB") with
   | .error _ => false
   | .ok pFoc =>
-    match pFoc.finalDrawing (.retireFade (1/4)) with
-    | .ok f =>
-      f.references.contains "A" &&
-      f.references.contains "bisAB" &&
+    let f := pFoc.finalDrawing
+    f.references.contains "A" &&
+    f.references.contains "bisAB" &&
       !(f.references.contains "bisBC")
-    | .error _ => false
+
+def tagged (r : String) (x : Point ℚ) (deps : List String := []) : Plan String :=
+  .step {kind := .witness, clip := Animation.constant ((point x).ref r), dependsOn := deps}
+
+def guide : Plan String :=
+  .step {kind := .guide, clip := Animation.constant ((point A).ref "guide")}
+
+def midpoint (x : Point ℚ) : Plan String :=
+  .group {id := "mid", exports := ["M"]} (tagged "M" M₁) [guide, tagged "M" x]
+
+@[simp] theorem tagged_exports (r : String) (x : Point ℚ) (deps : List String) :
+    (tagged r x deps).exportedGeometry = [(r, .point x)] := by
+  rw [tagged, Plan.exportedGeometry]
+  rfl
+
+theorem midpoint_contract (x : Point ℚ) : (midpoint x).Coherent ↔ x = M₁ := by
+  have hg : guide.exportedGeometry = [] := by rw [guide, Plan.exportedGeometry]; rfl
+  have hc : guide.Coherent := by simp [guide, Plan.Coherent]
+  have ht (y : Point ℚ) : (tagged "M" y).Coherent := by simp [tagged, Plan.Coherent]
+  rw [midpoint, Plan.Coherent]
+  simp [hg, hc, ht, GroupMeta.publish]
+
+theorem sameResult : (midpoint M₁).Coherent := (midpoint_contract _).mpr rfl
+
+-- The same name and a true theorem about M₁ cannot certify M₂.
+example : ¬ (midpoint M₂).Coherent := by
+  rw [midpoint_contract]
+  decide +kernel
+
+def isMid (xs : Exports String) : Prop :=
+  ∃ x, ("M", Geometry.point x) ∈ xs ∧ dist2 A x = dist2 B x
+
+def certified : CertifiedPlan String _ Plan.exportedGeometry isMid :=
+  ⟨midpoint M₁, M₁, by simp [midpoint, Plan.exportedGeometry, GroupMeta.publish],
+    perp_bisector_mem.2.2.2.2⟩
+
+example {sc : Scope} {r : ResolvedPlan String} (whole : sc.focus = none)
+    (h : (midpoint M₁).resolve sc = .ok r) : isMid r.exportedGeometry := by
+  rw [Plan.resolve_preserves_exports sameResult whole h]
+  exact certified.correct
+
+#guard (nestedPlan.resolve (.expand "inner")).toOption.any (fun p => p.tree.steps.length == 4)
+#guard (nestedPlan.resolve { overrides := [("outer", 0), ("inner", 1)] }).toOption.isNone
+#guard (nestedPlan.resolve (.expand "missing")).toOption.isNone
+#guard (nestedPlan.resolve { overrides := [("outer", 1), ("outer", 1)] }).toOption.isNone
+#guard (nestedPlan.compile { guideMode := .keepFaded 2 }).toOption.isNone
+#guard (nestedPlan.compile { guideMode := .retireFade 0 }).toOption.isNone
+#guard ((Plan.group {id := "empty"} guide []).resolve .full).toOption.isNone
+
+def deep : Nat → Plan String
+  | 0 => tagged "bottom" B
+  | n+1 => .group { id := toString n } guide [deep n]
+
+#guard ((deep 70).select .full .unlimited).ids.length == 70
+
+def root : Plan String := .seq [guide, tagged "M" M₁]
+#guard match root.compile .full with
+  | .ok c => c.totalDuration == 9/4 && c.finalDrawing.references == ["M"] &&
+      c.clips.back?.any fun f => (f.value Time.finish).drawing == c.finalDrawing
+  | _ => false
+#guard match root.compile .overview with
+  | .ok c => c.clips.size == 1 && c.finalDrawing.references == ["M"]
+  | _ => false
+#guard match root.compile { guideMode := .keepFaded (1/4) } with
+  | .ok c => c.clips.size == 2 && c.finalDrawing.marks.head?.any (·.pen.paint.opacity == 1/4) &&
+      c.clips.back?.any fun f => (f.value Time.finish).drawing == c.finalDrawing
+  | _ => false
+
+def branchy : Plan String := .seq [
+  tagged "other" A, tagged "source" B,
+  .group {id := "prior"} (tagged "unused" B) [tagged "needed" P₁ ["source"]],
+  .group {id := "target"} (tagged "M" M₁ ["other"]) [tagged "M" M₁ ["needed"]]]
+
+#guard match branchy.compile {focus := some "target", overrides := [("prior", 1), ("target", 1)]} with
+  | .ok c => c.finalDrawing.references == ["source", "needed", "M"]
+  | _ => false
+#guard ((branchy.select .full .unlimited).lint).toOption.isSome
+#guard ((branchy.select (.focusOn "target") (.limited 0)).lint).toOption.isNone
+#guard ((tagged "M" M₁ ["external"]).select .full .unlimited |>.lint ["external"]).toOption.isSome
+#guard (branchy.resolve (.focusOn "target")).toOption.isNone
+#guard (branchy.resolve (.focusOn "target") ["needed"]).toOption.isSome
+
+def exclusive : Plan String :=
+  .group {id := "both"} (midpoint A) [nestedPlan]
+
+#guard (exclusive.resolve {overrides := [("mid", 1), ("inner", 1)]}).toOption.isNone
+#guard (exclusive.resolve (.expand "mid")).toOption.any (·.tree.ids == ["both", "mid"])
+#guard ((midpoint A).select .full .unlimited).exportedGeometry != (midpoint A).exportedGeometry
 
 end PlanTests

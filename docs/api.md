@@ -10,6 +10,7 @@ Choose the object you want to reason about. Import its module directly when work
 | Attach identities | `Ink.Figure` | `.ref`, `.refs`, `.only`, `.highlight`, `.scene`, `.dependsOn` |
 | Animate data | `Ink.Motion` | `tween`, `Animation.map`, `.zipWith`, `.retime`, `.Always` |
 | Animate drawings | `Ink.Animation` | `Animation.grow`, `.drawCubic`, `.followArc`, `.sweepCircle`, `Storyboard.drawOver` |
+| Vary explanation depth | `Ink.Animation.Plan` | `Plan.resolve`, `Scope.expand`, `Scope.focusOn`, `Plan.compile`, `Plan.Coherent`, `CertifiedPlan` |
 | Inspect values | `Ink.Widget` | `#draw`, `#explore`, `#animate` |
 | Compare construction histories | `Ink.Construction` | `Ink.Term`, `.prims`, `.undo`, `.drawsSame`, `derives` |
 | Read SVG path data | `Ink.Graphics` | `Icon.parseSvg`, `Icon.readSvg`, `svg%`, `svg_file%`, `path%` |
