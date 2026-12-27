@@ -11,6 +11,10 @@ Choose the object you want to reason about. Import its module directly when work
 | Animate data | `Ink.Motion` | `tween`, `Animation.map`, `.zipWith`, `.retime`, `.Always` |
 | Animate drawings | `Ink.Animation` | `Animation.grow`, `.drawCubic`, `.followArc`, `.sweepCircle`, `Storyboard.drawOver` |
 | Vary explanation depth | `Ink.Animation.Plan` | `Plan.resolve`, `Scope.expand`, `Scope.focusOn`, `Plan.compile`, `Plan.Coherent`, `CertifiedPlan` |
+| [Trace a dependent point](animation.md#loci-and-dragging) | `Ink.Animation` | `locus`, `locus_on`, `Animation.trace` |
+| [Drag a point](animation.md#loci-and-dragging) | `Ink.Widget` | `Draggable`, `Draggable.update`, `#drag` |
+| [Invert a figure](animation.md#inversion-and-morphs) | `Ink.Figure` | `Circle.invertPoint`, `.invertLine`, `.invertCircle`, `GeneralizedCircle`, `Figure.invert` |
+| [Match shared references](animation.md#inversion-and-morphs) | `Ink.Animation` | `morph`, `morph_start`, `morph_finish` |
 | Inspect values | `Ink.Widget` | `#draw`, `#explore`, `#animate` |
 | Compare construction histories | `Ink.Construction` | `Ink.Term`, `.prims`, `.undo`, `.drawsSame`, `derives` |
 | Read SVG path data | `Ink.Graphics` | `Icon.parseSvg`, `Icon.readSvg`, `svg%`, `svg_file%`, `path%` |

@@ -94,9 +94,9 @@ For a reproducible example using Lean and Mathlib v4.35.0, add this to `lakefile
 [[require]]
 name = "ink"
 git = "https://github.com/alerad/lean-ink.git"
-rev = "c8d9ffa012feb7f853ba89d13e83ad1dbcd1ab50"
+rev = "f7bb657eadd4fc1a469357eb802f1bfe0258f778"
 ```
 
-Run `lake update ink`, then `lake build Ink.Widget`. Paste step 1 into a new Lean file. This pins the original v4.35.0 library. For the latest version, use the current Ink commit and its matching `lean-toolchain` and Mathlib revision. For the complete API, use `import Ink`.
+Run `lake update ink`, `lake exe cache get`, then `lake build Ink.Widget`. Commit the resulting `lake-manifest.json`. Paste step 1 into a new Lean file. This revision includes `#drag`, loci, inversion and morphing. If Git reports “repository not found”, check your HTTPS access to Ink. Compass is optional. For the complete API, use `import Ink`.
 
 [Docs index](README.md)

@@ -8,7 +8,7 @@ pp.unicode.fun = true
 autoImplicit = false
 
 # Drawing in Lean: exact constructions, pixel images and lattice ink, moved by the symmetries
-# of the square, rendered to SVG, PNG and the infoview. Imports only Mathlib.
+# of the square, rendered to SVG, PNG and the infoview. Editor widgets use ProofWidgets via Mathlib.
 [[lean_lib]]
 name = "Ink"
 

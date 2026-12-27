@@ -18,3 +18,50 @@ jobs:
       - uses: ./.github/actions/elan
       - name: Build, audit proofs, test and check documentation
         run: bash scripts/ci.sh
+
+  editor:
+    name: Editor smoke (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+      - name: Install elan on Windows
+        if: runner.os == 'Windows'
+        shell: pwsh
+        working-directory: ${{ runner.temp }}
+        run: |
+          git config --global core.longpaths true
+          Invoke-WebRequest https://github.com/leanprover/elan/releases/download/v4.5.0/elan-x86_64-pc-windows-msvc.zip -OutFile elan.zip
+          if ((Get-FileHash elan.zip).Hash -ne '299606d5465efeb44be5601366c4867e668ca0bad96cf3d4e25654f8e271853c') { throw 'Unexpected elan archive' }
+          Expand-Archive elan.zip -DestinationPath elan
+          .\elan\elan-init.exe -y --default-toolchain none
+          "$HOME\.elan\bin" >> $env:GITHUB_PATH
+      - name: Install elan on macOS
+        if: runner.os == 'macOS'
+        shell: bash
+        working-directory: ${{ runner.temp }}
+        run: |
+          case "$(uname -m)" in
+            arm64) arch=aarch64; sha=168e74a381e01c4d6d322f04dc72ab08fec416cbfb3aaa7805f209231f61acf6 ;;
+            x86_64) arch=x86_64; sha=bc2d0b6e303237480fe03080469f758748775a3f84d84c979e6ecce0517f425e ;;
+            *) exit 1 ;;
+          esac
+          curl -fsSL --retry 3 -o elan.tar.gz "https://github.com/leanprover/elan/releases/download/v4.5.0/elan-$arch-apple-darwin.tar.gz"
+          echo "$sha  elan.tar.gz" | shasum -a 256 -c -
+          tar xzf elan.tar.gz elan-init
+          ./elan-init -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Build without external renderers and check editor examples
+        shell: bash
+        run: |
+          lake exe cache get
+          lake build Ink
+          lake env lean docs/examples/Diameter.lean
+          lake env lean Tests/WidgetRanges.lean
+          lake env lean Tests/Interactions.lean

@@ -1,16 +1,36 @@
 # Ink
 
-Define a mathematical object once in Lean 4. Compute with it, draw it in the infoview and prove things about it.
+**A visual language for mathematics in Lean 4.** Define a point once. Draw it, move it, and prove what stays true as it moves.
 
-[Get started](docs/getting-started.md) · [Example gallery](docs/gallery.md) · [API map](docs/api.md) · [All guides](docs/README.md)
+[Try it](README.md#try-it) · [Gallery](docs/gallery.md) · [API map](docs/api.md) · [Guides](docs/README.md) · [Release notes](CHANGELOG.md)
 
-## A moving triangle, a fixed angle
+## Can you move P without changing the angle?
 
-![A red point travels along a semicircle while two blue segments join it to the diameter endpoints.](docs/assets/diameter.gif)
+![P travels along a semicircle while two blue arms join it to the endpoints of the diameter](docs/assets/diameter.gif)
 
-**Can you move P without changing the angle?** Start with the diameter from A to B. Slide P along the upper semicircle. Lean can check that the two arms have zero dot product at every rational time, even between the frames you see.
+Pause anywhere between A and B. The triangle changes shape, but the angle at P stays at 90°. Watching a hundred frames might convince you. What about the instants **between** frames?
 
-The [animation above](docs/examples/Diameter.lean) comes from this code. Both segments use the very same point as the theorem.
+In [Diameter.lean](docs/examples/Diameter.lean), the same function, `tip`, supplies the point to the animation and to a theorem. Lean checks that the two arms have zero dot product at **every rational time**.
+
+## Try it
+
+Install [elan](https://github.com/leanprover/elan) and Git. While the repository is private, sign in to GitHub for HTTPS Git access. In a terminal (including PowerShell):
+
+```sh
+git clone https://github.com/alerad/lean-ink.git
+cd lean-ink
+lake exe cache get
+lake build
+```
+
+Open the checkout in VS Code with the Lean 4 extension. Open [Diameter.lean](docs/examples/Diameter.lean) in the Lean editor and place the cursor on `#animate`. The infoview player needs no video encoder.
+
+Ink targets Lean and Mathlib **v4.35.0**. [Add Ink to a Lake project](docs/getting-started.md#use-ink-in-an-existing-project).
+
+## From a picture to a proof
+
+Try changing the playback speed. The proof never mentions a frame rate.
+[Follow the argument](docs/reasoning.md) or paste this into a fresh Lean file:
 
 ```lean
 import Ink.Widget
@@ -39,22 +59,28 @@ theorem arms_perpendicular (t : Time) :
   linear_combination h
 ```
 
-At either endpoint one arm has length zero. The equation still holds there. The right-angle interpretation applies to the interior triangle.
+At the endpoints one arm vanishes, so the equation still holds but there is no triangle. The separate `frame_geometry` theorem checks the segments we actually draw. Neither theorem certifies the pixels. [What does Lean check?](docs/semantics.md)
 
-## Try it
+## Change the question
 
-With Lean’s toolchain manager (elan) and Git installed:
+| What if I move the endpoint myself? | How do I explain a construction? |
+| :--- | :--- |
+| ![A point moves along an arc, tracing a quarter circle](docs/assets/compass-arc.gif) | ![Two compass circles reveal a perpendicular bisector](docs/assets/bisector.gif) |
+| [Drag a point](docs/animation.md#loci-and-dragging) with `#drag`. Lean recomputes your checks at exact rational coordinates. Use `locus` to trace a dependent point along a motion. | [Write one plan](docs/animation.md#one-construction-several-explanations). Show the result, expand a named step, or focus on it with its prerequisites. Prove which outputs agree. |
 
-```sh
-git clone https://github.com/alerad/lean-ink.git
-cd lean-ink
-lake exe cache get
-lake build
-```
+[Invert a line into a circle or morph figures by reference](docs/animation.md#inversion-and-morphs). For other kinds of drawing, explore [Bézier curves, tiles and SVG paths](docs/gallery.md).
 
-Open the checkout in VS Code with the Lean 4 extension. Open [Diameter.lean](docs/examples/Diameter.lean) in the Lean editor and place the cursor on `#animate`. The infoview player needs no video encoder.
+## Built with Ink: Compass
 
-Ink targets Lean and Mathlib **v4.35.0**. [Add Ink to a Lake project](docs/getting-started.md#use-ink-in-an-existing-project).
+**One program, two walks.** Keep all fourteen ruler-and-compass instructions. Choose a different crossing. A side becomes a diagonal.
+
+![Two runs of Compass: a pentagon on the left and a pentagram on the right](docs/assets/compass-twins.svg)
+
+[Compass](https://github.com/alerad/lean-compass) proves that both runs satisfy the same program. Ink draws their exact objects through a screen projection. In the [linked viewer](https://github.com/alerad/lean-compass/blob/main/Examples/Explore.lean), select reference 9 in one panel to find the corresponding first step in the other.
+
+[Read the mathematics](https://github.com/alerad/lean-compass/blob/main/docs/classics/Pentagon.md) · [How the preview was made](docs/gallery.md#beyond-the-gallery)
+
+## Save and share
 
 **Export requirements.** SVG and native PNG need only Lean. Animation raster
 export defaults to `.librsvg` (install `rsvg-convert` for colour and labels).
@@ -68,11 +94,5 @@ MP4 also require FFmpeg (with libx264 for MP4).
 | Inspect a construction or export a movie | [Practical recipes](docs/recipes.md) |
 | Choose a representation or find a theorem | [API map](docs/api.md) |
 | Understand exactly what a proof covers | [Geometry, time and rendering](docs/semantics.md) |
-
-## What does Lean check?
-
-The theorem above concerns the point that drives the animation. Lean checks its coordinates using exact arithmetic. Ink projects geometry for display, rounds SVG coordinates and samples frames. The accompanying `frame_geometry` theorem checks which segments the figure contains. Neither proof certifies pixels.
-
-Explore [seven worked examples](docs/gallery.md), from a Bézier construction to a symmetry proof about an SVG path.
 
 [Apache-2.0](LICENSE) · [Build and test](docs/development.md)

@@ -12,6 +12,9 @@ Start with a picture you can change. Predict what should stay true, then ask Lea
 
 ## Go further
 
+- [Drag a point and trace a midpoint](animation.md#loci-and-dragging) · [Invert or morph](animation.md#inversion-and-morphs).
+- [Explain a construction at several depths](animation.md#one-construction-several-explanations) · [Explore Compass](gallery.md#beyond-the-gallery).
+
 - [Seven worked examples](gallery.md) — pictures, proofs and editable sources.
 - [Figures and scenes](figures.md) — prove a two-circle intersection, then inspect it.
 - [Animation reference](animation.md) — scheduling, cameras, playback and export.

@@ -61,3 +61,13 @@ Monday at 06:23 UTC or on manual dispatch from main. A newer release must pass
 the same checks before a versioned branch is pushed. The workflow tries to open
 a PR and includes a manual comparison link in the run summary if Actions cannot
 create PRs. Nothing is merged automatically. Failed upgrades leave main unchanged.
+
+## Release checks
+
+Linux runs the full export suite. Windows and macOS build the library and
+elaborate the diameter, interaction and widget-range examples without
+external encoders. Those checks don't drive a live editor. In VS Code open
+[Interactions.lean](../Tests/Interactions.lean) at `#drag demo`: the initial
+point passes both checks. Drag inside the circle; circle incidence should
+fail while collinearity stays true. Release and check that the last position
+sticks. Open [Diameter.lean](examples/Diameter.lean) and scrub the player.
