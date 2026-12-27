@@ -192,7 +192,7 @@ def CompiledScene.svg (c : CompiledScene R) (s : Style) (ids : R → String) : X
     let x := min (n - (item.mark.label.length * 8 + 3)) ((⌊item.anchor.1⌋ : ℤ).toNat + 7)
     let y := max 14 (min (n-2) (if item.anchor.2 > (n : ℚ)/2 then (⌊item.anchor.2⌋ : ℤ).toNat + 19 else (⌊item.anchor.2⌋ : ℤ).toNat - 10))
     some (tag item (.elem "text" [("x",toString x),("y",toString y),
-      ("font-size","14"),("fill",s.ink)] [.text item.mark.label]))
+      ("font-size","14"),("fill",s.ink),("opacity",Decimal.rounded 4 item.mark.pen.paint.opacity)] [.text item.mark.label]))
   svgFrame n n 0 0 n n (s.background 0 0 n n ++ [body] ++ labels)
 def CompiledScene.bitmap (c : CompiledScene R) (s : Style) :=
   iconBitmap {s with size := c.size} c.toIcon

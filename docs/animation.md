@@ -202,4 +202,75 @@ Use lawful reference equality. A `Prefab` links a theorem; a `CertifiedPlan`
 requires a proof about the plan itself. See `midpoint_contract` in the tests:
 reusing the same reference for a different point fails the contract.
 
+## Loci and dragging
+
+Follow a circle of radius two. The red trace belongs to the midpoint of
+the moving radius. Drag the free endpoint in the second view to see which
+incidences still hold off the circle.
+
+```lean
+import Ink
+open Ink
+
+def origin : Point ℚ := ⟨0,0⟩
+def rim : Circle ℚ := ⟨origin,4⟩
+def midpointOfRadius (p : Point ℚ) := origin.lerp p (1/2)
+def moving := Animation.followCircle rim ⟨2,0⟩
+def diagram (p : Point ℚ) :=
+  draw rim + Ink.segment origin p + point p + (point (midpointOfRadius p)).red
+def sweep : Animation (Figure ℚ) :=
+  let trace := locus midpointOfRadius moving 64
+  fun t => diagram (moving t) + (trace t).red
+#animate sweep
+
+def free : Draggable where
+  initial := ⟨2,0⟩
+  draw := diagram
+  checks p := [("On circle", decide (rim.On p)),
+               ("Collinear", decide (Col origin p (midpointOfRadius p)))]
+#drag free
+```
+
+`locus_on` proves incidence at every time, not along the straight chords
+between samples. See [the midpoint proof](../Tests/Interactions.lean).
+`#drag` uses a fixed square camera (default −5 to 5). Pointer positions snap
+to tenths of a viewBox pixel. Lean converts those integers to rational world
+coordinates and reruns the drawing and checks. These are the checks you
+supply, not an automatic proof for every position. Dragging does not edit source.
+
+## Inversion and morphs
+
+```lean
+import Ink
+open Ink
+
+def invCircle : Circle ℚ := ⟨⟨0,0⟩,4⟩
+def inverted : Animation (Figure ℚ) := fun t =>
+  let source := lineABC (1 : ℚ) 0 (1+t.val)
+  draw invCircle + source + ((source.invert invCircle).getD 0).red
+#animate inverted
+
+def before := (point (⟨-2,0⟩ : Point ℚ)).ref "P" + (draw invCircle).ref "rim"
+def after := (point (⟨2,1⟩ : Point ℚ)).ref "P"
+#animate morph before after
+```
+
+`Circle.invertPoint` rejects zero power or zero squared distance (including
+isotropic offsets). `Circle.inverse_inverse` proves involution on the valid
+domain. `invertLine` and `invertCircle` return optional generalized circles:
+these are supporting equations, not a claim that every point, notably the
+pole, has a preimage. The formulas work over fields; cases requiring division
+by two or a nonzero line normal can fail. `Geometry.invert` is separate from
+kind-preserving transforms. `Figure.invert` preserves styles and references
+and returns `none` for the entire figure on failure or an unsupported mark
+(segment, ray, arc or cubic).
+
+`morph` pairs marks in source order with the first unused compatible
+target sharing any reference. It interpolates points, segment and ray
+endpoints, cubic controls, line coefficients (aligning normals), circle
+centers and squared radii, widths, point radii and opacity. Discrete
+properties such as color and label switch halfway. Changing arcs,
+incompatible kinds and unmatched or anonymous marks crossfade. Both
+endpoint figures are returned exactly, including drawing order.
+
 [Docs index](README.md)

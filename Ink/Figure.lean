@@ -1,3 +1,4 @@
+import Ink.Figure.Inversion
 import Ink.Figure.Subdivision
 import Ink.Figure.Transform
 import Ink.Geometry.Affine

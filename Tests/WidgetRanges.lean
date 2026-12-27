@@ -18,3 +18,4 @@ elab "#check_widget_range " cmd:command : command => do
 #check_widget_range #animate story with { playback := .once }
 #check_widget_range #explore
   panels
+#check_widget_range #drag demo

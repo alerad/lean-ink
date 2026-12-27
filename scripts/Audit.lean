@@ -12,6 +12,15 @@ open Lean Elab Command
       count := count + 1
       let axioms ← liftCoreM (collectAxioms name)
       let extra := axioms.filter fun a => !allowed.contains a
+      -- Lean generates an unsafe runtime tag for WithRpcRef. Check the
+      -- entire generated body, not just its name. No safe declaration,
+      -- including the public instance, gets an additional dependency.
+      if mod == `Ink.Widget.Drag && name.eraseMacroScopes == `Ink.instImpl then
+        let ci ← getConstInfo name
+        let tag := mkApp2 (mkConst ``TypeName.mk [Level.zero])
+          (mkConst ``Ink.Draggable) (toExpr ``Ink.Draggable)
+        if ci.isUnsafe && ci.value? (allowOpaque := true) == some tag &&
+            extra == #[`lcProof] then continue
       unless extra.isEmpty do
         logError m!"{mod}: {name} depends on {extra}"
   if count == 0 then throwError "No Ink declarations found"
