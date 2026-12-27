@@ -91,6 +91,15 @@ def writePng {α : Type} [Drawable α] (path : System.FilePath) (a : α) (s : St
   ensureParent path
   IO.FS.writeBinFile path (toPng a s)
 
+/-- Lake prepends Lean's libraries to the loader path. System renderers need
+the host libgcc instead. Preserve other search paths and the parent environment. -/
+def External.rendererEnv : IO (Array (String × Option String)) := do
+  let some root ← IO.getEnv "LEAN_SYSROOT" | return #[]
+  let some path ← IO.getEnv "LD_LIBRARY_PATH" | return #[]
+  let lib := (System.FilePath.mk root / "lib").toString
+  let dirs := (path.splitOn ":").filter fun dir => dir != lib && dir != lib ++ "/lean"
+  return #[("LD_LIBRARY_PATH", if dirs.isEmpty then none else some (String.intercalate ":" dirs))]
+
 /-- Opt-in publication export through librsvg, preserving SVG labels, colours and paper.
 Unlike `writePng` this needs the external program `rsvg-convert` on PATH. -/
 def writeColorPng {α : Type} [Drawable α] (path : System.FilePath) (a : α)
@@ -99,7 +108,9 @@ def writeColorPng {α : Type} [Drawable α] (path : System.FilePath) (a : α)
   IO.FS.withTempFile fun h tmp => do
     h.putStr (toSvg a s)
     h.flush
-    let result ← IO.Process.output {cmd := "rsvg-convert", args := #["-o",path.toString,tmp.toString]}
+    let result ← IO.Process.output {
+      cmd := "rsvg-convert", env := ← External.rendererEnv
+      args := #["-o",path.toString,tmp.toString]}
     unless result.exitCode == 0 do
       throw (IO.userError result.stderr)
 end Ink

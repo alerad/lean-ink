@@ -106,7 +106,7 @@ private def encodeMotion (gif : Bool) (path : System.FilePath) (a : σ) (cfg : C
           "-loop",if cfg.playback == .once then "-1" else "0","-f","gif"]
       else #["-vf","pad=ceil(iw/2)*2:ceil(ih/2)*2","-c:v","libx264","-pix_fmt","yuv420p",
         "-movflags","+faststart","-f","mp4"]
-    let result ← IO.Process.output {cmd := "ffmpeg", args :=
+    let result ← IO.Process.output {cmd := "ffmpeg", env := ← External.rendererEnv, args :=
       #["-nostdin","-v","error","-y","-framerate",s!"{rate.num}/{rate.den}",
         "-i",(dir / "%d.png").toString] ++ opts ++ #[path.toString]}
     unless result.exitCode == 0 do throw (IO.userError result.stderr)
