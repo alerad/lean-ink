@@ -51,6 +51,8 @@ instance [BEq R] [Repr R] [Projection K] : Explore (Figure K R) :=
   ⟨fun d => Explore.html d.scene⟩
 
 syntax "#explore " term : command
+-- Panel lookup needs canonical positions at both ends of the expanded #html command.
 macro_rules
-  | `(#explore $t:term) => `(#html Ink.Explore.html $t)
+  | `(#explore $t:term) => do
+    return (← `(#html Ink.Explore.html $t)).raw.setInfo (Lean.SourceInfo.fromRef (← Lean.getRef) (canonical := true))
 end Ink

@@ -36,8 +36,11 @@ def toHtml {α : Type} [Drawable α] (a : α) (s : Style := {}) : Html :=
 /-- `#draw t` shows the drawing `t` in the infoview; `#draw (s := style) t` sets the style. -/
 syntax (name := drawCmd) "#draw " (atomic("(" &"s" " := ") term ")")? term : command
 
+-- Panel lookup needs canonical positions at both ends of the expanded #html command.
 macro_rules
-  | `(#draw $t:term) => `(#html Ink.toHtml $t)
-  | `(#draw (s := $s) $t:term) => `(#html Ink.toHtml $t $s)
+  | `(#draw $t:term) => do
+    return (← `(#html Ink.toHtml $t)).raw.setInfo (Lean.SourceInfo.fromRef (← Lean.getRef) (canonical := true))
+  | `(#draw (s := $s) $t:term) => do
+    return (← `(#html Ink.toHtml $t $s)).raw.setInfo (Lean.SourceInfo.fromRef (← Lean.getRef) (canonical := true))
 
 end Ink

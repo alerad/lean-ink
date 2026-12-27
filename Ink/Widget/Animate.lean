@@ -31,7 +31,10 @@ def html (a : σ) (cfg : Config) : MetaM Html := do
   | .ok xs => Player.player xs cfg
 
 syntax "#animate " term (" with " term)? : command
+-- Panel lookup needs canonical positions at both ends of the expanded #html command.
 macro_rules
-  | `(#animate $t:term) => `(#html Ink.Animation.html $t {})
-  | `(#animate $t:term with $c:term) => `(#html Ink.Animation.html $t $c)
+  | `(#animate $t:term) => do
+    return (← `(#html Ink.Animation.html $t {})).raw.setInfo (Lean.SourceInfo.fromRef (← Lean.getRef) (canonical := true))
+  | `(#animate $t:term with $c:term) => do
+    return (← `(#html Ink.Animation.html $t $c)).raw.setInfo (Lean.SourceInfo.fromRef (← Lean.getRef) (canonical := true))
 end Ink.Animation
