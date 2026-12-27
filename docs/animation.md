@@ -12,7 +12,7 @@ def slider := travel.smoothstep.map fun p => (point p).red.label "P"
 #animate slider with {duration := 4, fps := 25, playback := .pingPong}
 ```
 
-Run `lake build Ink`, then open [the examples](Tests/Animation.lean)
+Run `lake build Ink`, then open [the examples](../Tests/Animation.lean)
 in Lean and put the cursor on a `#animate` command. Press Play, scrub or step
 through frames. Click a mark to pin it, Shift-click to add another, drag to
 pan, and use Reset to start over. The player mounts one frame at a time but
@@ -49,7 +49,7 @@ parameters, points or pairs rather than asking Ink to guess how marks match.
   one more frame than marks to see every state in a loop. For a continuous parameter use `grow` for a segment,
   `drawCubic` for an exact subcurve, or `sweep` for a circle (chords until the exact final circle).
 * Use a `Timeline` of values, seconds and captions for discrete presentations.
-  For cumulative drawings see [the storyboard example](Tests/Sampling.lean):
+  For cumulative drawings see [the storyboard example](../Tests/Sampling.lean):
   `appear` and `caption` change state; `wait` and `drawOver` consume seconds.
 
 The proof `Animation.sweptSupport_drawCubic` identifies the union over all
@@ -65,7 +65,7 @@ and use `Motion.swept a Figure.support`. `RealAnimation.swept_retime` proves
 equality for continuous endpoint-preserving scalar easings (including
 `swept_easeIn` and `swept_smoothstep`). `restrict` is mathematical, not a
 renderer. Supply executable rational frames and prove agreement at
-`Time.toReal t` to get `sweptRealSupport_subset`; see [Sampling](Tests/Sampling.lean).
+`Time.toReal t` to get `sweptRealSupport_subset`; see [Sampling](../Tests/Sampling.lean).
 No extension to irrational times is assumed for arbitrary programs.
 
 `sweep` approximates constant angular speed with a rational approximation
@@ -151,4 +151,6 @@ a square root: for squared radius 2 about the origin, use (1,1).
 For a circle without a rational point, work in a larger ordered field and
 project for display. Both semicircles use rational timing, and the finished
 figure uses the original `c`. Unlike the older chord-based `sweep`, these
-operations never polygonize mathematical strokes. See [Arcs](Tests/Arcs.lean).
+operations never polygonize mathematical strokes. See [Arcs](../Tests/Arcs.lean).
+
+[Docs index](README.md)

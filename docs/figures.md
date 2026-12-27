@@ -1,6 +1,6 @@
 # Ink figures • draw a claim, check it, inspect its proof
 
-[Tests/Quickstart.lean](Tests/Quickstart.lean) is the executable version.
+[Tests/Quickstart.lean](../Tests/Quickstart.lean) is the executable version.
 Run `lake build`, then `lake env lean Tests/Quickstart.lean`. In Lean's editor,
 put the cursor on a drawing command to see the infoview.
 
@@ -102,4 +102,6 @@ preserve circles. Camera fitting conservatively includes the supporting circle.
 Projection can perturb incidence: diagnostics report mismatched endpoints,
 while display uses SVG endpoint arcs and native raster flattening.
 `Projection.precomp` and `Figure.projected_mapScalars` relate scalar transport
-to observation. See [animated strokes](ANIMATION.md#compass-strokes).
+to observation. See [animated strokes](animation.md#compass-strokes).
+
+[Docs index](README.md)

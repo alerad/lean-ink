@@ -1,0 +1,94 @@
+# Draw, change, animate
+
+You’ll draw a semicircle, put a point on it and see why halfway through an animation can look different from halfway along a curve.
+
+## 1. Get a picture
+
+Follow the [checkout instructions](../README.md#try-it) first. From the directory containing the Lake configuration, run `lake build Ink.Widget`. Open that directory in an editor with the Lean extension. Create a fresh Lean file there or follow along in [First.lean](examples/First.lean).
+
+Keep the following blocks together in one file. Put the cursor on each display command to see its output in the infoview.
+
+```lean
+import Ink.Widget
+open Ink
+
+def A : Point ℚ := ⟨-1, 0⟩
+def B : Point ℚ := ⟨1, 0⟩
+
+#draw ((Ink.segment A B).blue + (draw A).red + draw B)
+```
+
+You should see a horizontal segment with a red point on the left. The type `Point ℚ` gives both coordinates exact rational values. The `+` operator stacks drawings in order. The points appear on top because they come last.
+
+## 2. Choose a side
+
+```lean
+def upper : CircularArc ℚ :=
+  ⟨⟨⟨0, 0⟩, 1⟩, A, B, .clockwise⟩
+
+#draw (draw upper + (Ink.segment A B).dashed)
+```
+
+Read the nested brackets from the inside out. The center is `⟨0, 0⟩`. The next field holds the **squared radius**. The arc adds its start, finish and direction.
+
+Traveling clockwise from the left endpoint takes you over the top. Predict what happens if you swap A and B. Try it, then restore the definition.
+
+## 3. Freeze time
+
+```lean
+def tip := Animation.followArc upper
+
+def viewAt (p : Point ℚ) :=
+  (draw upper).gray + (Ink.segment A p).blue + (draw p).red
+
+#draw (viewAt (tip (Time.clamp (1/2))))
+#eval tip (Time.clamp (1/2))
+```
+
+Look at the point before reading the coordinates. Did you expect it at the top?
+
+At time ½ the point is **(3/5, 4/5)**. The construction interpolates a direction between a tangent and a chord. The direction determines the next intersection with the circle. Equal time steps can cover different angles.
+
+**Try it.** Find the time when the point reaches (0, 1). Hint: the diameter has twice the length of the initial tangent vector.
+
+<details>
+<summary>Check your answer</summary>
+
+Use `Time.clamp (1/3)`. The horizontal and vertical components of the direction are then equal. From A the line of slope 1 meets the circle again at (0, 1).
+
+</details>
+
+## 4. Play the same drawing
+
+```lean
+def movie := Animation.map viewAt tip
+
+#animate movie with { playback := .pingPong }
+```
+
+The player moves the point out and back. Scrub to a frame. The gray guide stays fixed while the blue segment changes.
+
+You already wrote all of the drawing code in step 3. An animation is a function of time. `Animation.map` applies your drawing function to each value it returns.
+
+## If you get stuck
+
+- **Unknown module** — Check that the editor opened the project root and the build completed.
+- **The file checks but there’s no player** — Open the Lean infoview and place the cursor on the command. Terminal elaboration alone won’t display a widget.
+- **The point seems stationary** — Keep the guide in the frame or set a fixed camera. A camera fitted to a single point can follow it.
+
+Next, [add a second arm and prove an invariant](reasoning.md). You can also [export this movie](recipes.md).
+
+## Use Ink in an existing project
+
+For a Lake project using Lean and Mathlib v4.35.0, add this to `lakefile.toml`:
+
+```toml
+[[require]]
+name = "ink"
+git = "https://github.com/alerad/lean-ink.git"
+rev = "c8d9ffa012feb7f853ba89d13e83ad1dbcd1ab50"
+```
+
+Run `lake update ink`, then `lake build Ink.Widget`. Paste step 1 into a new Lean file. This pins the library used by these examples. For the complete API, use `import Ink`.
+
+[Docs index](README.md)
