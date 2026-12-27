@@ -40,5 +40,6 @@ def main (args : List String) : IO Unit := do
   let tall := {wide with viewBox := (0,0,10,20)}
   let mixed : Timeline Icon := ⟨#[⟨wide,1,""⟩,⟨tall,1/1000,""⟩]⟩
   let once := {cfg with playback := .once, style := {size := 100, paper := some "white"}}
+  writeAnimatedSvg (dir / "mixed.svg") mixed once
   writeGif (dir / "mixed.gif") mixed once
   writeMp4 (dir / "mixed.mp4") mixed {once with backend := .native}

@@ -15,7 +15,7 @@ font = TTFont(src / 'DejaVuSans.ttf')
 assert (font['head'].unitsPerEm, font['hhea'].ascent, font['hhea'].descent) == (2048,1901,-483)
 glyphs = font.getGlyphSet()
 chars = {c:n for c,n in font.getBestCmap().items() if 32 <= c <= 383 or
-         880 <= c <= 1023 or 8192 <= c <= 8319 or 8592 <= c <= 8959 or c == 65533}
+         880 <= c <= 1023 or 8192 <= c <= 8351 or 8448 <= c <= 8527 or 8592 <= c <= 8959 or c == 65533}
 with (out / 'sans.txt').open('w') as f:
     for c,n in sorted(chars.items()):
         pen = SVGPathPen(glyphs)

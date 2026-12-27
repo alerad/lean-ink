@@ -87,8 +87,8 @@ Animated SVG uses discrete visibility changes and needs no encoder. File size
 scales with frame count. `writeFrames` writes numbered PNGs and returns exact
 durations. Color PNGs use `rsvg-convert` for labels and color; choose
 `backend := .native` for grayscale with bundled labels.
-GIF and MP4 centre each frame without rescaling on the common canvas sized to the maximum width and height,
-then use temporary PNGs and FFmpeg (libx264 for MP4). See [scheduling and cameras](scheduling.md) for frame rounding, final holds and shared bounds.
+Animated SVG, GIF and MP4 centre each frame without rescaling on the common canvas sized to the maximum width and height.
+GIF and MP4 use temporary PNGs and FFmpeg (libx264 for MP4). See [scheduling and cameras](scheduling.md) for frame rounding, final holds and shared bounds.
 
 Run `lake env lean --run Tests/Animation.lean` to generate the five GIFs, an
 animated SVG and an MP4 in `out/`. Normal elaboration does not run the encoders.
@@ -210,5 +210,22 @@ centers and squared radii, widths, point radii and opacity. Discrete
 properties such as color and label switch halfway. Changing arcs,
 incompatible kinds and unmatched or anonymous marks crossfade. Both
 endpoint figures are returned exactly, including drawing order.
+
+**A morph is not a rotation.** Morph a labelled basis into its half-turn
+and each endpoint travels straight through the origin. At halfway both
+vectors are zero. To keep the basis orthonormal, move the first endpoint
+around the unit circle and derive the second by a quarter-turn:
+
+```lean
+import Ink
+open Ink
+
+def spinningBasis : Animation (Figure ℚ) := fun t =>
+  let o : Point ℚ := ⟨0, 0⟩
+  let p := Animation.followCircle ⟨o, 1⟩ ⟨1, 0⟩ .counterclockwise t
+  (Ink.segment o p).blue + (Ink.segment o ⟨-p.y, p.x⟩).red
+
+#animate spinningBasis
+```
 
 [Docs index](README.md)

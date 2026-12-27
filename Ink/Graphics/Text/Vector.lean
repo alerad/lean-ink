@@ -30,6 +30,7 @@ private def pairs : Std.HashMap (Nat × Nat) Rat :=
     | [a,b,k] => m.insert (a.toNat?.getD 0,b.toNat?.getD 0) (number k)
     | _ => m) {}
 
+/-- Embedded DejaVu Sans subset, including the standard number sets ℕ ℤ ℚ ℝ ℂ. -/
 def bundled : VectorFont :=
   ⟨2048,1901,483,fun c => glyphs[c.toNat]?,fun a b => pairs.getD (a.toNat,b.toNat) 0⟩
 

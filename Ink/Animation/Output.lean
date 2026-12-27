@@ -5,6 +5,29 @@ namespace Ink
 open Animation
 variable {σ α β : Type} [Source σ α] [PrepareFrames α β] [Drawable β]
 
+private structure ExportFrame (δ : Type) where
+  value : δ
+  extra : Nat
+  caption : String
+  canvas : Option (Nat × Nat)
+
+private instance {δ : Type} [Drawable δ] : Drawable (ExportFrame δ) where
+  svg s f :=
+    let node := Drawable.svg s f.value
+    let (x,y) := svgSize node s.size
+    let (w,h) := f.canvas.getD (x,y)
+    let padded := if (w,h) == (x,y) then node else
+      svgFrame w h 0 0 w h (s.background 0 0 w h ++
+        [.elem "g" [("transform",s!"translate({(w-x)/2} {(h-y)/2})")] [node]])
+    captionSvg padded s w h f.extra f.caption
+  bitmap s f :=
+    let b := Drawable.bitmap s f.value
+    let padded := match f.canvas with
+      | none => b
+      | some (w,h) => if (w,h) == (b.width,b.height) then b else
+          (Bitmap.blank w h s.paperByte).blit b ((w-b.width)/2) ((h-b.height)/2)
+    captionBitmap padded s f.extra f.caption
+
 /-- Discrete vector frames; the last state freezes in once mode. -/
 def writeAnimatedSvg (path : System.FilePath) (a : σ) (cfg : Config := {}) : IO Unit := do
   let xs ← IO.ofExcept (plan a cfg)
@@ -29,31 +52,9 @@ def writeAnimatedSvg (path : System.FilePath) (a : σ) (cfg : Config := {}) : IO
       ("dur",dec total ++ "s"),("repeatCount",if cfg.playback == .once then "1" else "indefinite"),
       ("fill","freeze"),("keyTimes",String.intercalate ";" (keys.map fun k => dec k.1)),
       ("values",String.intercalate ";" (keys.map Prod.snd))] []
-    out.putStr (Xml.elem "g" [("visibility",first)] [anim, captionSvg (Drawable.svg cfg.style (s ())) cfg.style w h extra q.caption]).render
+    let frame : ExportFrame β := ⟨s (),extra,q.caption,some (w,h)⟩
+    out.putStr (Xml.elem "g" [("visibility",first)] [anim, Drawable.svg cfg.style frame]).render
   out.putStr "</svg>\n"
-
-private structure ExportFrame (δ : Type) where
-  value : δ
-  extra : Nat
-  caption : String
-  canvas : Option (Nat × Nat)
-
-private instance {δ : Type} [Drawable δ] : Drawable (ExportFrame δ) where
-  svg s f :=
-    let node := Drawable.svg s f.value
-    let (x,y) := svgSize node s.size
-    let (w,h) := f.canvas.getD (x,y)
-    let padded := if (w,h) == (x,y) then node else
-      svgFrame w h 0 0 w h (s.background 0 0 w h ++
-        [.elem "g" [("transform",s!"translate({(w-x)/2} {(h-y)/2})")] [node]])
-    captionSvg padded s w h f.extra f.caption
-  bitmap s f :=
-    let b := Drawable.bitmap s f.value
-    let padded := match f.canvas with
-      | none => b
-      | some (w,h) => if (w,h) == (b.width,b.height) then b else
-          (Bitmap.blank w h s.paperByte).blit b ((w-b.width)/2) ((h-b.height)/2)
-    captionBitmap padded s f.extra f.caption
 
 private def raster {δ : Type} [Drawable δ] (path : System.FilePath) (s : δ) (c : Config)
     (extra : Nat) (text : String) (canvas : Option (Nat × Nat) := none) :=

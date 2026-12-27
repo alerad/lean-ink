@@ -108,3 +108,22 @@ example [Field K] [Field L] (f : K →+* L) (a b : Point K) :
 #draw (lens.orbit id 2)
 #draw (Figure.bezier ⟨A,P,B,Q⟩)
 end LensDemo
+
+namespace DependencyLayout
+private def diamond := (0 : Figure ℚ String).scene.dependsOn "D" ["B","C"]
+  |>.dependsOn "B" ["A"] |>.dependsOn "C" ["A"]
+
+private def vertices (s : Scene ℚ String) : List (Point ℚ) :=
+  s.graph.drawing.geometry.filterMap fun
+    | .point p => some p
+    | _ => none
+
+#guard diamond.closure "D" == ["D","B","C","A"]
+#guard diamond.closure "A" true == ["A","B","C","D"]
+-- D → C must not pass through B.
+#guard vertices diamond == [⟨0,2⟩,⟨-1/2,1⟩,⟨1/2,1⟩,⟨0,0⟩]
+private def cyclic := diamond.dependsOn "A" ["D","A"]
+#guard cyclic.closure "D" == diamond.closure "D"
+#guard (vertices cyclic).eraseDups.length == 4
+#guard cyclic.graph.edges == cyclic.edges
+end DependencyLayout

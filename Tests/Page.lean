@@ -23,6 +23,7 @@ def chart : Page String :=
 #guard (label.measure bundled).advance < 94
 #guard (label.measure bitmapFont).advance == 14*4*label.content.length/5
 #guard (bundled.lookup 'π').isSome && (bundled.lookup '≤').isSome
+#guard "ℕℤℚℝℂ∀∃∈∑∫∞→π≤≥".toList.all fun c => (bundled.lookup c).isSome
 #guard bundled.kerning 'A' 'V' < 0
 #guard (label.wrap bundled 25).length > 1
 #guard ((label.truncate bundled 32).measure bundled).advance ≤ 32

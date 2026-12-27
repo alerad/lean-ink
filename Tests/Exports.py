@@ -48,6 +48,8 @@ for i in range(2):
     footer(Image.frombytes('L', (360, 388), video[i*n:(i+1)*n]), bool(i))
 print('100 visible sweep frames; sheet, paper and caption checks passed')
 
+svg = ET.parse(root / 'mixed.svg').getroot()
+assert svg.get('viewBox') == '0 0 100 100' and len(svg) == 2
 mixed = Image.open(root / 'mixed.gif')
 assert mixed.size == (100, 100) and mixed.n_frames == 2
 video = subprocess.check_output(['ffmpeg', '-v', 'error', '-i', str(root / 'mixed.mp4'),
@@ -55,7 +57,8 @@ video = subprocess.check_output(['ffmpeg', '-v', 'error', '-i', str(root / 'mixe
 assert len(video) == 20000
 for i, expected in enumerate([(5, 30, 35, 60), (30, 5, 60, 35)]):
     mixed.seek(i)
-    for frame in (mixed.convert('L'), Image.frombytes('L', (100, 100), video[i*10000:(i+1)*10000])):
+    png = subprocess.check_output(['rsvg-convert'], input=ET.tostring(svg[i][1]))
+    for frame in (Image.open(io.BytesIO(png)).convert('L'), mixed.convert('L'), Image.frombytes('L', (100, 100), video[i*10000:(i+1)*10000])):
         box = frame.point(lambda v: 255 if v < 128 else 0).getbbox()
         assert box and all(abs(x-y) <= 1 for x, y in zip(box, expected)), box
-print('Mixed-size GIF/MP4 retained both round strokes and the short final state')
+print('Mixed-size SVG/GIF/MP4 retained both round strokes and the short final state')

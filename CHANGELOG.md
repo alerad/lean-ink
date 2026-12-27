@@ -1,5 +1,11 @@
 # Ink release notes
 
+## Unreleased
+
+- Bundle number-set symbols (ℕ ℤ ℚ ℝ ℂ) for native and outlined text.
+- Centre mixed-size animated SVG frames like GIF and MP4.
+- Draw directed, layered dependency graphs and visit each reachable reference once.
+
 ## 0.1.0
 
 For Lean and Mathlib **v4.35.0**. [Install](docs/getting-started.md#use-ink-in-an-existing-project) · [Examples](docs/gallery.md)

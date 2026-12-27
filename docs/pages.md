@@ -51,7 +51,7 @@ the remeasured result. `wrap` breaks on spaces, leaving long words intact;
 
 Native pixels and SVG `.outlines` use the page's vector font. The regular
 [DejaVu Sans subset](../assets/fonts/dejavu/LICENSE_DEJAVU) includes Latin,
-Greek, digits, arrows and math symbols. Missing characters use U+FFFD.
+Greek, digits, arrows and math symbols including ℕ, ℤ, ℚ, ℝ and ℂ. Missing characters use U+FFFD.
 Run `python3 scripts/font.py` to regenerate the checked-in outlines and
 kerning; [provenance](../assets/fonts/dejavu/provenance.json) records versions.
 The alternative `bitmapFont` uses the original 3×5 cells. These are single

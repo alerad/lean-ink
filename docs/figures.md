@@ -55,7 +55,12 @@ def scene := named.scene |>.describe .p "Upper intersection"
 #explore (stages [("Centers", points [A,B]), ("Lens", lens)])
 ```
 
-![The named geometry side by side with its linked dependency graph from centers a and b to intersections p and q](assets/lens-scene.svg)
+![The named geometry side by side with its linked dependency graph from intersections p and q to centers a and b](assets/lens-scene.svg)
+
+In `scene.graph`, arrows point from each reference to its prerequisites.
+Independent inputs form the bottom row. Cyclic graphs use a curved row
+instead of dependency levels. Dense diagrams can still have crossings;
+use `scene.closure r` for the exact breadth-first list, including `r`.
 
 Hover or focus a mark, click to pin it, Shift-click to add, drag to pan,
 Escape to reset. Use `.layer "guides"` to make a group toggleable. The

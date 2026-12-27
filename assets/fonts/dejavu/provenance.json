@@ -4,6 +4,6 @@
   "matplotlib": "3.11.2",
   "fonttools": "4.68.0",
   "generator": "python3 scripts/font.py",
-  "glyphs": 943,
+  "glyphs": 1046,
   "license": "LICENSE_DEJAVU"
 }
