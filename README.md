@@ -17,7 +17,7 @@ In [Diameter.lean](docs/examples/Diameter.lean), the same function, `tip`, suppl
 Install [elan](https://github.com/leanprover/elan) and Git. While the repository is private, sign in to GitHub for HTTPS Git access. In a terminal (including PowerShell):
 
 ```sh
-git clone https://github.com/alerad/lean-ink.git
+git clone --branch v0.1.0 https://github.com/alerad/lean-ink.git
 cd lean-ink
 lake exe cache get
 lake build
@@ -65,8 +65,8 @@ At the endpoints one arm vanishes, so the equation still holds but there is no t
 
 | What if I move the endpoint myself? | How do I explain a construction? |
 | :--- | :--- |
-| ![A point moves along an arc, tracing a quarter circle](docs/assets/compass-arc.gif) | ![Two compass circles reveal a perpendicular bisector](docs/assets/bisector.gif) |
-| [Drag a point](docs/animation.md#loci-and-dragging) with `#drag`. Lean recomputes your checks at exact rational coordinates. Use `locus` to trace a dependent point along a motion. | [Write one plan](docs/animation.md#one-construction-several-explanations). Show the result, expand a named step, or focus on it with its prerequisites. Prove which outputs agree. |
+| ![The dragged endpoint and its midpoint](docs/assets/drag.gif) | ![Two compass circles reveal a perpendicular bisector](docs/assets/bisector.gif) |
+| [Drag a point](docs/animation.md#loci-and-dragging) with `#drag`. Lean recomputes your checks at exact rational coordinates. Use `locus` to trace a dependent point along a motion. | [Write one plan](docs/plans.md). Show the result, expand a named step, or focus on it with its prerequisites. Prove which outputs agree. |
 
 [Invert a line into a circle or morph figures by reference](docs/animation.md#inversion-and-morphs). For other kinds of drawing, explore [Bézier curves, tiles and SVG paths](docs/gallery.md).
 

@@ -75,3 +75,5 @@ before SVG rounding and rasterization. Outline containment assumes the
 point lies in a positioned glyph box; it does not certify the font extractor.
 Fit containment applies to successful checked fits. The append theorem is
 for advance, including the boundary pair's kerning and tracking.
+
+[Docs index](README.md)

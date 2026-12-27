@@ -102,7 +102,7 @@ same set backwards; `complement` flips direction without swapping endpoints.
 Use `draw a` or `Figure.arc a` and the usual Figure operations. Reflections flip direction.
 Custom `Geometry.transform` calls must now specify a direction map
 (`id` or `Direction.reverse`); shear and nonuniform scale do not generally
-preserve circles. Camera fitting conservatively includes the supporting circle.
+preserve circles. Camera fitting uses the endpoints and the cardinal extrema on the selected arc, not the entire supporting circle. See [framing](scheduling.md#framing).
 Projection can perturb incidence: diagnostics report mismatched endpoints,
 while display uses SVG endpoint arcs and native raster flattening.
 `Projection.precomp` and `Figure.projected_mapScalars` relate scalar transport

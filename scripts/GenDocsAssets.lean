@@ -56,12 +56,15 @@ def compassStroke :=
 def rGuide : Circle ℚ := ⟨⟨0, 0⟩, 1⟩
 def rP : Point ℚ := ⟨3/5, 4/5⟩
 
+theorem tip_on_guide : rGuide.On rP := by
+  norm_num [rGuide, rP, Circle.On, dist2]
+
 def sceneForInspection :=
   let d := ((draw rGuide).gray.layer "Guide").ref Tag.guide +
            (draw rP).red.ref Tag.tip
-  d.scene |>.describe Tag.tip "P at half time"
+  d.scene |>.describe Tag.tip "P = (3/5, 4/5) lies on the guide"
           |>.dependsOn Tag.tip [Tag.guide]
-          |>.evidence Tag.tip ``Ink.Animation.followArc_on_circle
+          |>.evidence Tag.tip ``tip_on_guide
 
 end GenDocsAssets
 

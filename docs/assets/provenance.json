@@ -1,0 +1,14 @@
+{
+  "scope": "v0.1.0 refreshed examples",
+  "lean": "4.35.0",
+  "generators": {
+    "lake env lean --run docs/examples/Interactions.lean": {
+      "drag.gif": "daadfc36391765fa7847a44fed570c7f3bab1210a32f8cb480c67ee7c4cabd81",
+      "inversion.gif": "80efe9f6a2bce1094ea3ed8f50516deadf80e0f74c8489378549e73bce694529",
+      "morph.gif": "9a63e9552ed12a2f44b0cf31e5ad3879594aa23f90cb98658ed1259aa613361f"
+    },
+    "lake env lean --run docs/examples/SvgProof.lean": {
+      "home.png": "94e2ba66067ea343870e1a9604f24547adb4a22e176917626b0d5986e84feb6a"
+    }
+  }
+}

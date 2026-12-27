@@ -4,7 +4,9 @@ You’ll draw a semicircle, put a point on it and see why halfway through an ani
 
 ## 1. Get a picture
 
-Follow the [checkout instructions](../README.md#try-it) first. From the directory containing the Lake configuration, run `lake build Ink.Widget`. Open that directory in an editor with the Lean extension. Create a fresh Lean file there or follow along in [First.lean](examples/First.lean).
+Follow the [checkout instructions](../README.md#try-it) first. From the directory containing the Lake configuration, run `lake build`. Open that directory in an editor with the Lean extension. Create a fresh Lean file there or follow along in [First.lean](examples/First.lean).
+
+After `open Ink`, you can write `draw` directly. Use `Ink.segment` to distinguish the drawing command from Mathlib’s `segment`.
 
 Keep the following blocks together in one file. Put the cursor on each display command to see its output in the infoview.
 
@@ -88,15 +90,15 @@ Next, [add a second arm and prove an invariant](reasoning.md). You can also [exp
 
 ## Use Ink in an existing project
 
-For a reproducible example using Lean and Mathlib v4.35.0, add this to `lakefile.toml`:
+Match both versions before adding Ink: your `lean-toolchain` must specify `leanprover/lean4:v4.35.0`, and any direct Mathlib dependency must use `v4.35.0`. Add this to `lakefile.toml`:
 
 ```toml
 [[require]]
 name = "ink"
 git = "https://github.com/alerad/lean-ink.git"
-rev = "f7bb657eadd4fc1a469357eb802f1bfe0258f778"
+rev = "v0.1.0"
 ```
 
-Run `lake update ink`, `lake exe cache get`, then `lake build Ink.Widget`. Commit the resulting `lake-manifest.json`. Paste step 1 into a new Lean file. This revision includes `#drag`, loci, inversion and morphing. If Git reports “repository not found”, check your HTTPS access to Ink. Compass is optional. For the complete API, use `import Ink`.
+Run `lake update ink`, `lake exe cache get`, then `lake build Ink`. Commit the resulting `lake-manifest.json`. Paste step 1 into a new Lean file. Use `import Ink` for the complete API, including [Page](pages.md) and [Plan](plans.md). Compass is optional.
 
 [Docs index](README.md)

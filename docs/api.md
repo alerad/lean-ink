@@ -10,7 +10,10 @@ Choose the object you want to reason about. Import its module directly when work
 | Attach identities | `Ink.Figure` | `.ref`, `.refs`, `.only`, `.highlight`, `.scene`, `.dependsOn` |
 | Animate data | `Ink.Motion` | `tween`, `Animation.map`, `.zipWith`, `.retime`, `.Always` |
 | Animate drawings | `Ink.Animation` | `Animation.grow`, `.drawCubic`, `.followArc`, `.sweepCircle`, `Storyboard.drawOver` |
-| Vary explanation depth | `Ink.Animation.Plan` | `Plan.resolve`, `Scope.expand`, `Scope.focusOn`, `Plan.compile`, `Plan.Coherent`, `CertifiedPlan` |
+| [Compose a page](pages.md) | `Ink.Page.Raster` | `Page`, `Element`, `Viewport.mapping`, `Rect.grid`, `Text.measure`, `Text.fit?` |
+| [Make a page interactive](pages.md#interaction-and-proof-scope) | `Ink.Page.Explore` | `Interaction`, `Annotation`, `ExploreDocument`, `Explorable` |
+| [Schedule frames](scheduling.md) | `Ink.Animation` | `Animation.Config`, `Animation.plan`, `Timeline` |
+| [Vary explanation depth](plans.md) | `Ink.Animation.Plan` | `Plan.resolve`, `Scope.expand`, `Scope.focusOn`, `Plan.compile`, `Plan.Coherent`, `CertifiedPlan` |
 | [Trace a dependent point](animation.md#loci-and-dragging) | `Ink.Animation` | `locus`, `locus_on`, `Animation.trace` |
 | [Drag a point](animation.md#loci-and-dragging) | `Ink.Widget` | `Draggable`, `Draggable.update`, `#drag` |
 | [Invert a figure](animation.md#inversion-and-morphs) | `Ink.Figure` | `Circle.invertPoint`, `.invertLine`, `.invertCircle`, `GeneralizedCircle`, `Figure.invert` |
@@ -55,16 +58,6 @@ For narrower imports, choose the smallest entry point you need:
 | `Ink.Motion` | Time, easing, interpolation, timelines, sampling and invariants |
 | `Ink.Animation` | Animated drawings, storyboards and file export without Ink widgets |
 | `Ink.Widget` | Interactive commands |
-
-Pre-launch changes: replace `QAff` with `Affine2 ℚ` (row-major; use
-`Affine2.ofSvgMatrix` for SVG order). Use `reflectVertical` for a fixed x
-and `reflectHorizontal` for a fixed y. Figure scalar maps are now
-`mapScalars`; `mapMarks` changes whole marks. `Camera.compile` returns a
-`CompiledScene`; use `compiled.items` for the mark list and
-`compiled.svg style ids` instead of `Camera.svg style items ids`. `Layer.ink` now takes a
-`Paint`, not CSS text. Layers use ordinary paint order and opacity instead
-of minimum grayscale, and thin construction strokes no longer have a
-minimum pixel radius.
 
 `Term.toFigure` preserves the real centerline: `Figure.realSupport` casts
 controls **before** taking support. Ordinary rational support only contains

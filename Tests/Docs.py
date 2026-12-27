@@ -25,7 +25,14 @@ def guide(page, tmp):
     text = page.read_text()
     for link in re.findall(r"\]\(([^)]+)\)", text):
         if "://" not in link:
-            assert (page.parent / link.split("#")[0]).is_file(), (page, link)
+            path, _, fragment = link.partition("#")
+            target = page.parent / path if path else page
+            assert target.is_file(), (page, link)
+            if fragment and target.suffix == ".md":
+                # Simple, unique Markdown headings used in Ink's guides.
+                titles = re.findall(r"^#+ (.+)$", target.read_text(), re.M)
+                anchors = {re.sub(r"[^\w -]", "", t.lower()).replace(" ", "-") for t in titles}
+                assert fragment in anchors, (page, link)
     blocks = re.findall(r"^```lean\n(.*?)^```", text, re.M | re.S)
     if not blocks:
         return
@@ -47,7 +54,7 @@ def guide(page, tmp):
 
 
 with tempfile.TemporaryDirectory(dir=".") as tmp:
-    for page in [Path("README.md"), *sorted(docs.glob("*.md"))]:
+    for page in [Path("README.md"), Path("CHANGELOG.md"), *sorted(docs.glob("*.md"))]:
         guide(page, tmp)
     with ThreadPoolExecutor(max_workers=3) as pool:
         list(pool.map(check, files))

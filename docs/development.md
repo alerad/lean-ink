@@ -34,7 +34,7 @@ The optional `sh Tests/Viewer.sh` fixture runs the widget in Chromium outside Le
 Run from the repository root. Each example’s `main` names the output file. GIFs need librsvg and FFmpeg; the other examples need only Lean. The annotated still in the reasoning guide is a separate illustration.
 
 ```sh
-for name in Diameter Bisector Casteljau Leaf Symmetry SvgProof Time; do
+for name in Diameter Bisector Casteljau Leaf Symmetry SvgProof Time Interactions; do
   lake env lean --run "docs/examples/$name.lean" || exit 1
 done
 lake env lean --run scripts/GenDocsAssets.lean

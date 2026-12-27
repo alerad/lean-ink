@@ -28,6 +28,8 @@ precomputes all of them, so start with short clips.
 | `dissection` | Compare the 5-by-5 gap with the 3-by-3 and 4-by-4 gaps. The determinant proof concerns each moving triangle, not non-overlap in transit. |
 | `graph` | Pin M, then scrub past halfway. Its mark changes order but its coordinates, dependencies and theorem follow the reference. |
 
+[Schedule frames and set the camera](scheduling.md) · [Explain one construction at several depths](plans.md) · [Export](#export)
+
 ## Building motions
 
 `Motion T α` means `T → α`. `Animation α` uses `Ink.Time`, the rational
@@ -73,33 +75,6 @@ No extension to irrational times is assumed for arbitrary programs.
 `sweep` approximates constant angular speed with a rational approximation
 to the half-angle tangent; vertices remain exactly on the circle.
 
-## Timing and framing
-
-The player and writers share `Animation.plan`. The player materializes the frames
-with `prepare`; writers evaluate them as needed. Shared framing of functional
-animations takes a bounds pass first. Storyboards build an explicit timeline. For a function, the number of
-frames is duration × fps rounded up, with equal dwell times. Both must be
-positive. A single frame samples zero (a one-frame storyboard clip uses its final state). For N > 1, `.once` samples i/(N−1),
-`.loop` (default) samples i/N, and `.pingPong` spends one cycle going out and
-back without repeating the turn. Odd counts give the return one extra interval.
-Timelines use their own durations; ping-pong appends the interior in reverse.
-Their displayed t is normalized by frame index, not dwell time.
-
-The default `.auto` fits sampled geometry once, except that a scene with
-explicit bounds or non-unit zoom keeps its own camera. Choose `.shared`
-to override those settings and lock every frame to the same fit. Arc fitting
-uses endpoints and the cardinal extrema on the selected arc. The projected
-arc warning allows a relative squared-radius error of one part per million;
-`CircularArc.Valid` remains exact. Camera fitting is not
-a containment proof. Use `camera := .fixed ((-3,-2),(3,2))` for known bounds,
-`.animated boxes` for a moving window, or `.perFrame` to respect each scene's
-own settings. Other Drawable values use their own canvas. Give marks stable
-`.ref` values for tracking, not indices. Inspection is player-only.
-Animated SVG fits the largest frame dimensions, including sheets and panels.
-If any cue has a caption, exports reserve a 28 px footer throughout.
-Set `captions := false` to omit it. Native export uses the [bundled vector face](pages.md)
-for mixed-case captions, Greek and common math symbols.
-
 ## Export
 
 ```lean
@@ -113,13 +88,7 @@ scales with frame count. `writeFrames` writes numbered PNGs and returns exact
 durations. Color PNGs use `rsvg-convert` for labels and color; choose
 `backend := .native` for grayscale with bundled labels.
 GIF and MP4 centre each frame without rescaling on the common canvas sized to the maximum width and height,
-then use temporary PNGs and FFmpeg (libx264 for MP4). GIF timing is in
-centiseconds; 25 fps works well. Unequal holds are rounded cumulatively to
-video frames. The default `.preserveDuration` may skip short observations
-(at least one frame in total). With `.once`, the last observation gets the
-last tick even if its duration rounds to zero. Choosing
-`quantization := .preserveObservations` keeps
-at least one frame per observation and can extend the video. MP4 stores one cycle, not a loop flag.
+then use temporary PNGs and FFmpeg (libx264 for MP4). See [scheduling and cameras](scheduling.md) for frame rounding, final holds and shared bounds.
 
 Run `lake env lean --run Tests/Animation.lean` to generate the five GIFs, an
 animated SVG and an MP4 in `out/`. Normal elaboration does not run the encoders.
@@ -162,46 +131,11 @@ project for display. Both semicircles use rational timing, and the finished
 figure uses the original `c`. Unlike the older chord-based `sweep`, these
 operations never polygonize mathematical strokes. See [Arcs](../Tests/Arcs.lean).
 
-## One construction, several explanations
-
-A `Plan R` groups steps into alternative compact and detailed explanations.
-See [the two bisectors](../Tests/Plan.lean) for a complete example.
-
-- `p.resolve .overview` selects compact branches and hides guides.
-- `p.resolve .guided` opens one level. `p.resolve .full` has no depth limit.
-- `p.resolve (.expand "inner")` opens the path to the named group, even
-  inside a compact branch. Explicit ancestor choices win; unreachable,
-  duplicate or unknown requests return errors.
-- `p.resolve (.focusOn "inner")` keeps the target and faint stills of earlier
-  prerequisite steps in original order. It follows only selected branches.
-  If a producer must be expanded, add its override. Pass external inputs
-  as the last argument, e.g. `p.resolve (.focusOn "inner") ["A"]`.
-  For optional order and export checks, use `resolved.tree.lint ["A"]`.
-
-Resolution returns `Except String (ResolvedPlan R)`. The result carries the
-guide policy and has no alternative branches. Use `resolved.compile` or
-`p.compile scope` to get an `Except String (CompiledPlan R)`. Reuse its
-`finalDrawing`, `totalDuration`, `toStoryboard` and `toSceneTimeline fps`.
-All three plan types are animation sources. Raw plans default to full detail.
-
-Each group and the root own their guides. A plain sequence does not retire
-guides. Hiding omits guide clips; keeping applies the requested absolute
-opacity once from first appearance; retirement fades from the existing
-opacity and ends on the persistent drawing. Empty playback is an error.
-
-### What survives a change of depth?
-
-`Plan.exportedGeometry` observes ordered (reference, geometry) pairs on
-non-guide marks at step completion. Groups publish only listed references.
-`Plan.Coherent` requires those references to exist and both branches to agree
-recursively. `Plan.resolve_preserves_exports` then proves the same observation
-for every successful non-focused resolution. It does not certify intermediate
-frames, renderer output, or that an author chose the right specification.
-Use lawful reference equality. A `Prefab` links a theorem; a `CertifiedPlan`
-requires a proof about the plan itself. See `midpoint_contract` in the tests:
-reusing the same reference for a different point fails the contract.
-
 ## Loci and dragging
+
+![Blue endpoint P crosses the circle while red M follows at half speed](assets/drag.gif)
+
+This [replay](examples/Interactions.lean) moves P along a diameter. In the live `#drag` view, pull P anywhere. M stays halfway to P even when P leaves the circle.
 
 Follow a circle of radius two. The red trace belongs to the midpoint of
 the moving radius. Drag the free endpoint in the second view to see which
@@ -238,6 +172,11 @@ coordinates and reruns the drawing and checks. These are the checks you
 supply, not an automatic proof for every position. Dragging does not edit source.
 
 ## Inversion and morphs
+
+| Inversion | Morph by reference |
+| --- | --- |
+| ![A moving vertical line maps to a shrinking red circle through the origin](assets/inversion.gif) | ![The point travels across the frame while the unmatched circle fades](assets/morph.gif) |
+| Move the line from x = 1 to x = 2. The red circle’s radius halves. | Only the point keeps its reference. Watch the rim disappear. |
 
 ```lean
 import Ink
