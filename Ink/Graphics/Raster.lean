@@ -405,12 +405,10 @@ def Icon.frame (i : Icon) (size : Nat) : Nat × Nat × Affine2 Float :=
   let f := (h.toFloat - vh * k) / 2 - vy * k
   (w, h, { Affine2.id with a := k, d := k, e, f })
 
-/-- **An icon as a grey image** (`0` ink, `1` paper), fitted to `size` pixels on its longer
-side; `ink` is the grey of `currentColor`. -/
-def Icon.render (i : Icon) (size : Nat) (ink : Float := 0) (paper : Float := 1) : Nat × Nat × FloatArray := Id.run do
-  let (w, h, view) := i.frame size
-  let mut img := FloatArray.mk (Array.replicate (w * h) paper)
-  for s in i.shapes do
+def Raster.draw (w h : Nat) (view : Affine2 Float) (ink : Float) (image : FloatArray)
+    (shapes : List Shape) : FloatArray := Id.run do
+  let mut img := image
+  for s in shapes do
     let m := view.comp (Affine2.ofList s.xf)
     let tol := pixelTol / max 1e-9 m.stretch
     let polys := s.contours.map (flattenContour tol)
@@ -426,11 +424,26 @@ def Icon.render (i : Icon) (size : Nat) (ink : Float := 0) (paper : Float := 1) 
       let edges := polyEdges m (pieces.flatMap (strokePolys st tol))
       img := paint img (coverage w h edges .nonzero) (st.paint.color.grey ink)
         (ratToFloat st.paint.opacity)
-  return (w, h, img)
+  return img
 
-/-- **An icon as pixels**, its longer side `s.size`. -/
-def iconBitmap (s : Style) (i : Icon) : Bitmap :=
-  let (w, h, img) := i.render s.size (inkGrey s.ink) s.paperGrey
+def Raster.pixels (w h : Nat) (img : FloatArray) : Bitmap :=
   ⟨w, h, ⟨img.data.map fun v => (max 0 (min 255 (v * 255).round)).toUInt8⟩⟩
 
+/-- **An icon as a grey image** (`0` ink, `1` paper), fitted to `size` pixels on its longer
+side; `ink` is the grey of `currentColor`. -/
+def Icon.render (i : Icon) (size : Nat) (ink : Float := 0) (paper : Float := 1) : Nat × Nat × FloatArray := Id.run do
+  let (w, h, view) := i.frame size
+  let img := FloatArray.mk (Array.replicate (w * h) paper)
+  return (w, h, Raster.draw w h view ink img i.shapes)
+
+def iconBitmap (s : Style) (i : Icon) : Bitmap :=
+  match s.canvas with
+  | none =>
+    let (w,h,img) := i.render s.size (inkGrey s.ink) s.paperGrey
+    Raster.pixels w h img
+  | some ⟨w,h⟩ =>
+    let (x,y,u,v) := i.viewBox
+    let view := (Viewport.mk ⟨x,y,u,v⟩ ⟨0,0,w,h⟩ s.aspect).down
+    Raster.pixels w h (Raster.draw w h (view.map ratToFloat) (inkGrey s.ink)
+      (FloatArray.mk (Array.replicate (w*h) s.paperGrey)) i.shapes)
 end Ink

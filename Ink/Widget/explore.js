@@ -1,9 +1,17 @@
 import * as React from 'react'
 const h = React.createElement
-const refs = el => el.dataset.refs.split(' ').filter(Boolean)
+
 const button = (text,onClick) => h('button',{onClick},text)
 
-export default function Explorer({children, linked, timeline, captions, info, issues=[], durations, once=false}) {
+export default function Explorer(props) {
+  const {protocol} = props
+  if (protocol?.version !== 1) return h('div',{role:'alert'},'Unsupported Ink explorer protocol: '+protocol?.version)
+  return h(ExplorerV1, props)
+}
+function ExplorerV1({protocol, children, linked, timeline, captions, info, issues=[], durations, once=false}) {
+  const {refsAttr,layerAttr,occurrenceAttr} = protocol
+  const refs = el => (el.getAttribute(refsAttr) ?? '').split(' ').filter(Boolean)
+  const selector = 'g['+occurrenceAttr+']'
   const root = React.useRef(null), drag = React.useRef(null)
   const [step,seek] = React.useState(0), [playing,play] = React.useState(false)
   const [hover,over] = React.useState(null), [pins,pin] = React.useState([])
@@ -56,27 +64,27 @@ export default function Explorer({children, linked, timeline, captions, info, is
   },[playing,starts,speed,loop])
   React.useEffect(()=>{
     const names = new Set()
-    for(const el of root.current.querySelectorAll('g[data-occ]')){
-      if(el.dataset.layer) names.add(el.dataset.layer)
+    for(const el of root.current.querySelectorAll(selector)){
+      if(el.getAttribute(layerAttr)) names.add(el.getAttribute(layerAttr))
     }
     setLayers(old=>[...new Set([...old,...names])])
   },[children,step])
   React.useLayoutEffect(()=>{
-    for(const el of root.current.querySelectorAll('g[data-occ]')){
+    for(const el of root.current.querySelectorAll(selector)){
       const panel = +el.closest('[data-panel]').dataset.panel
-      const hit = active.some(a=>(panel===a.panel && a.id===el.dataset.occ) ||
+      const hit = active.some(a=>(panel===a.panel && a.id===el.getAttribute(occurrenceAttr)) ||
         ((linked || panel===a.panel) && refs(el).some(r=>a.refs.includes(r))))
-      el.style.display = hidden.includes(el.dataset.layer) ? 'none' : ''
+      el.style.display = hidden.includes(el.getAttribute(layerAttr)) ? 'none' : ''
       el.style.opacity = active.length && !hit ? '0.32' : '1'
       el.style.filter = hit ? 'drop-shadow(0 0 3px #ff9300)' : ''
       el.style.cursor = 'pointer'
       el.setAttribute('tabindex','0')
-      el.setAttribute('aria-label',refs(el).map(r=>info[panel][r]).join(', ') || 'mark '+el.dataset.occ)
+      el.setAttribute('aria-label',refs(el).map(r=>info[panel][r]).join(', ') || 'mark '+el.getAttribute(occurrenceAttr))
     }
   })
   const pick = e => {
-    const el = e.target.closest('g[data-occ]')
-    return el && {panel:+el.closest('[data-panel]').dataset.panel,id:el.dataset.occ,refs:refs(el)}
+    const el = e.target.closest(selector)
+    return el && {panel:+el.closest('[data-panel]').dataset.panel,id:el.getAttribute(occurrenceAttr),refs:refs(el)}
   }
   function select(e){
     if(drag.current?.moved) return

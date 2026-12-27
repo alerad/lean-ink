@@ -1,3 +1,4 @@
+import Ink.Page
 import Ink.Core
 import Ink.Graphics
 import Ink.Geometry

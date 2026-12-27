@@ -1,3 +1,4 @@
+import Ink.Graphics.Text.Bitmap
 import Ink.Graphics.Grey
 import Ink.Graphics.Png
 
@@ -8,7 +9,7 @@ Story: `Ink`.
 
 * `Drawable`: what can be rendered, to SVG and to pixels. Instances: constructions, pixel images
   and lattice ink (`Ink.Render`), icons (`Ink.Graphics`).
-* `Sheet`: several labelled drawings in a grid, itself drawable (labels appear in SVG only).
+* `Sheet`: several labelled drawings in a grid, itself drawable.
 * `toSvg`, `toPng`, `writeSvg`, `writePng`: text and bytes of a drawing, and writing them to
   files: `#eval Ink.writePng "out/p.png" p`.
 -/
@@ -34,33 +35,37 @@ structure Sheet (α : Type) where
   gap : Nat := 16
 
 /-- Label height in pixels under each cell of a sheet. -/
-def Sheet.labelHeight (s : Style) : Nat := max 12 (s.size / 8)
+def Sheet.labelHeight (s : Style) : Nat := max 12 (s.dimensions.height / 8)
 
 instance {α : Type} [Drawable α] : Drawable (Sheet α) where
   svg s sh :=
     let cols := max 1 sh.cols
     let rows := (sh.items.length + cols - 1) / cols
     let lh := Sheet.labelHeight s
-    let cellW := s.size + sh.gap
-    let cellH := s.size + lh + sh.gap
+    let cellW := s.dimensions.width + sh.gap
+    let cellH := s.dimensions.height + lh + sh.gap
     let W := cols * cellW
     let H := rows * cellH
     let items := sh.items.zipIdx.flatMap fun ((name, a), i) =>
       let x := (i % cols) * cellW + sh.gap / 2
       let y := (i / cols) * cellH + sh.gap / 2
+      let t := Text.label name s.dimensions.width lh (lh * 3 / 4)
       [((Drawable.svg s a).attr "x" (toString x)).attr "y" (toString y),
-        .elem "text" [("x", toString (x + s.size / 2)), ("y", toString (y + s.size + lh * 3 / 4)),
-          ("text-anchor", "middle"), ("font-family", "sans-serif"),
-          ("font-size", toString (lh * 3 / 4)), ("fill", s.ink)] [.text name]]
+        Text.live {t with position := (t.position.1+x,t.position.2+y+s.dimensions.height)} s.ink]
     svgFrame W H 0 0 W H (s.background 0 0 W H ++ items)
   bitmap s sh := Id.run do
     let cols := max 1 sh.cols
     let rows := (sh.items.length + cols - 1) / cols
-    let cell := s.size + sh.gap
-    let mut b := Bitmap.blank (cols * cell) (rows * cell) s.paperByte
-    for ((_, a), i) in sh.items.zipIdx do
-      b := b.blit (Drawable.bitmap s a) ((i % cols) * cell + sh.gap / 2)
-        ((i / cols) * cell + sh.gap / 2)
+    let lh := Sheet.labelHeight s
+    let ⟨w,h⟩ := s.dimensions
+    let cw := w + sh.gap
+    let ch := h + lh + sh.gap
+    let mut b := Bitmap.blank (cols*cw) (rows*ch) s.paperByte
+    for ((name,a),i) in sh.items.zipIdx do
+      let x := (i % cols)*cw + sh.gap/2
+      let y := (i / cols)*ch + sh.gap/2
+      b := b.blit (Drawable.bitmap s a) x y
+      b := b.blit ((Text.label name w lh (lh * 3 / 4)).strip s w lh) x (y+h)
     return b
 
 /-! ## Output -/

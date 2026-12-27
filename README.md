@@ -84,7 +84,7 @@ At the endpoints one arm vanishes, so the equation still holds but there is no t
 
 **Export requirements.** SVG and native PNG need only Lean. Animation raster
 export defaults to `.librsvg` (install `rsvg-convert` for colour and labels).
-Use `backend := .native` for grayscale without figure labels. Both GIF and
+Use `backend := .native` for grayscale with bundled labels. Both GIF and
 MP4 also require FFmpeg (with libx264 for MP4).
 
 | What would you like to do? | Start here |
@@ -92,6 +92,7 @@ MP4 also require FFmpeg (with libx264 for MP4).
 | Get your first diagram on screen | [Draw, change, animate](docs/getting-started.md) |
 | Build the example above from a mathematical question | [Reasoning with Ink](docs/reasoning.md) |
 | Inspect a construction or export a movie | [Practical recipes](docs/recipes.md) |
+| Compose paths, labels and interactive panels | [Pages](docs/pages.md) |
 | Choose a representation or find a theorem | [API map](docs/api.md) |
 | Understand exactly what a proof covers | [Geometry, time and rendering](docs/semantics.md) |
 

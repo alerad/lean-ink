@@ -67,7 +67,7 @@ Append one command at a time to [First.lean](examples/First.lean). Each `#eval` 
 | Output | Requirements |
 | --- | --- |
 | `writeSvg`, `writeAnimatedSvg` | Lean only. Animated SVG stores discrete vector frames |
-| `writePng` | Lean only. Native grayscale, scene labels omitted |
+| `writePng` | Lean only. Native grayscale with bundled labels |
 | `writeColorPng` | `rsvg-convert` on PATH |
 | `writeFrames` | Returns rational durations. Default backend uses `rsvg-convert` |
 | `writeGif`, `writeMp4` | FFmpeg plus `rsvg-convert` by default. Choose `backend := .native` for grayscale without librsvg |

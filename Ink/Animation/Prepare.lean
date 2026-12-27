@@ -35,7 +35,7 @@ instance (priority := 50) [Drawable α] : PrepareFrames α α where
 
 variable [Source σ α] [p : PrepareFrames α β]
 def plan (a : σ) (cfg : Config) : Except String (Deferred β) := do
-  if cfg.style.size = 0 then throw "size must be positive"
+  if cfg.style.dimensions.width = 0 ∨ cfg.style.dimensions.height = 0 then throw "size must be positive"
   return p.frame (← Source.observations a cfg.toScheduleConfig) cfg.camera
 
 def prepare (a : σ) (cfg : Config) : Except String (Frames β) := do

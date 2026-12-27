@@ -12,15 +12,17 @@ cat > demo.js <<'JS'
 import React from 'react'
 import {createRoot} from 'react-dom/client'
 import Explorer from './explore.js'
+const protocol = {version:1,refsAttr:'data-r',layerAttr:'data-l',occurrenceAttr:'data-o'}
 const h = React.createElement
+createRoot(document.body.appendChild(document.createElement('aside'))).render(h(Explorer,{protocol:{version:2}}))
 const drawing = (i) => h('svg',{key:i,width:200,height:200},
-  h('g',{'data-occ':i,'data-refs':'0','data-layer':'dots'},
+  h('g',{'data-o':i,'data-r':'0','data-l':'dots'},
     h('circle',{cx:50,cy:50,r:10})))
 createRoot(document.body.appendChild(document.createElement('div'))).render(
-  h(Explorer,{linked:true,timeline:false,captions:['A','B'],info:[['upper'],['image']]},
+  h(Explorer,{protocol,linked:true,timeline:false,captions:['A','B'],info:[['upper'],['image']]},
     [drawing(0),drawing(1)]))
 const host = document.body.appendChild(document.createElement('section'))
-createRoot(host).render(h(Explorer,{linked:true,timeline:true,once:true,
+createRoot(host).render(h(Explorer,{protocol,linked:true,timeline:true,once:true,
   durations:['0.15','0.15','0.15'],captions:['Start','Middle','Finish'],
   info:[['first'],['absent'],['last']]},[drawing(0),h('svg',{key:1}),drawing(7)]))
 JS
@@ -32,6 +34,7 @@ with sync_playwright() as pw:
     page = browser.new_page()
     page.set_default_timeout(5000)
     page.add_script_tag(path="bundle.js")
+    assert 'Unsupported Ink explorer protocol: 2' in page.get_by_role('alert').inner_text()
     page.locator('circle').first.hover()
     page.wait_for_function("document.querySelector('pre').innerText.includes('upper')")
     assert 'drop-shadow' in page.locator('g').nth(1).evaluate('e=>e.style.filter')

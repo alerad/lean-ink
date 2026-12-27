@@ -1,3 +1,4 @@
+import Ink.Page.Raster
 import Mathlib.Data.Rat.Floor
 import Ink.Figure.Meaning
 import Ink.Figure.Scene
@@ -73,41 +74,55 @@ theorem Frame.screen_cubic (v : Frame) (c : Cubic (Point ℚ)) (t : ℚ) :
       (c.map v.screenPoint).evalWith Point.lerp t :=
   c.evalWith_map _ _ _ v.screen_lerp t
 
-/-- Clip the parametrized line p+t*d, optionally restricting to the forward ray. -/
-def clip (v : Frame) (p d : Point ℚ) (forward : Bool) : Option Contour := do
-  let xs := if d.x = 0 then [] else [(v.x-p.x)/d.x,(v.x+v.side-p.x)/d.x]
-  let ys := if d.y = 0 then [] else [(v.y-p.y)/d.y,(v.y+v.side-p.y)/d.y]
-  let atT := fun t => v.screen ⟨p.x+t*d.x,p.y+t*d.y⟩
+def Frame.mapping (v : Frame) : Mapping :=
+  (Viewport.mk ⟨v.x,v.y,v.side,v.side⟩ ⟨0,0,v.size,v.size⟩ .meet).mapping
+
+def Mapping.screen (v : Mapping) (p : Point ℚ) := v.forward.apply p.toProd
+
+/-- Clip in screen coordinates, including the letterbox region. -/
+def Mapping.clipLine (v : Mapping) (p d : Point ℚ) (forward : Bool) : Option Contour := do
+  let (x,y) := v.screen p
+  let (u,w) := v.screen ⟨p.x+d.x,p.y+d.y⟩
+  let xs := if u = x then [] else [(v.clip.x-x)/(u-x),(v.clip.right-x)/(u-x)]
+  let ys := if w = y then [] else [(v.clip.y-y)/(w-y),(v.clip.bottom-y)/(w-y)]
+  let atT := fun t => (x+t*(u-x),y+t*(w-y))
   let ts := ((if forward then [0] else []) ++ xs ++ ys).filter fun t =>
-    let (x,y) := atT t
-    decide (0 ≤ x ∧ x ≤ v.size ∧ 0 ≤ y ∧ y ≤ v.size) && (!forward || decide (0 ≤ t))
+    decide (v.clip.contains (atT t)) && (!forward || decide (0 ≤ t))
   let a ← ts.min?
   let b ← ts.max?
   return ⟨atT a,[.line (atT b)],false⟩
+
+def clip (v : Frame) := v.mapping.clipLine
 
 def ringPath (p : Pt) (r : ℚ) : Contour :=
   let a := (p.1-r,p.2)
   let b := (p.1+r,p.2)
   ⟨a,[.arc r r 0 false true b,.arc r r 0 false true a],true⟩
 
-def contour (v : Frame) (radius : ℚ) : Geometry ℚ → Option Contour
+def Mapping.contour (v : Mapping) (radius : ℚ) : Geometry ℚ → Option Contour
   | .point p => some (ringPath (v.screen p) radius)
   | .circle c => if c.r2 < 0 then none else
-      some (ringPath (v.screen c.center) (sqrtQ c.r2 * v.size / v.side))
+      let (x,y) := v.screen c.center
+      let rx := sqrtQ c.r2 * v.forward.a
+      let ry := sqrtQ c.r2 * (-v.forward.d)
+      some ⟨(x-rx,y),[.arc rx ry 0 false true (x+rx,y),.arc rx ry 0 false true (x-rx,y)],true⟩
   | .arc a =>
     if a.circle.r2 < 0 || a.start == a.finish then none else
-    let r := sqrtQ a.circle.r2 * v.size / v.side
+    let r := sqrtQ a.circle.r2 * v.forward.a
+    let ry := sqrtQ a.circle.r2 * (-v.forward.d)
     let cw := a.direction == .clockwise
     let z := orient a.start a.finish a.circle.center
     let large := if cw then decide (0 < z) else decide (z < 0)
     -- Screen y points down, so positive SVG sweep is clockwise.
-    some ⟨v.screen a.start,[.arc r r 0 large cw (v.screen a.finish)],false⟩
+    some ⟨v.screen a.start,[.arc r ry 0 large cw (v.screen a.finish)],false⟩
   | .segment a b => some ⟨v.screen a,[.line (v.screen b)],false⟩
   | .cubic a b c d => some ⟨v.screen a,[.cubic (v.screen b) (v.screen c) (v.screen d)],false⟩
-  | .ray a b => clip v a ⟨b.x-a.x,b.y-a.y⟩ true
+  | .ray a b => v.clipLine a ⟨b.x-a.x,b.y-a.y⟩ true
   | .line l =>
     let k := l.c / (l.a^2+l.b^2)
-    clip v ⟨l.a*k,l.b*k⟩ ⟨-l.b,l.a⟩ false
+    v.clipLine ⟨l.a*k,l.b*k⟩ ⟨-l.b,l.a⟩ false
+
+def contour (v : Frame) := v.mapping.contour
 
 structure Item (R : Type) where
   mark : Mark ℚ R
@@ -115,9 +130,9 @@ structure Item (R : Type) where
   anchor : Pt
   occurrence : Nat
 
-private def compileDrawing (v : Frame) (d : Figure ℚ R) : List (Item R) :=
+private def compileMapped (v : Mapping) (d : Figure ℚ R) : List (Item R) :=
   d.marks.zipIdx.filterMap fun (m,i) => do
-    let path ← contour v m.radius m.geom
+    let path ← v.contour m.radius m.geom
     let dot := match m.geom with | .point _ => true | _ => false
     let anchor := match m.geom with | .point p => v.screen p | _ => path.start
     let shape : Shape := {
@@ -125,6 +140,8 @@ private def compileDrawing (v : Frame) (d : Figure ℚ R) : List (Item R) :=
       fill := if dot then some m.pen.paint else none
       stroke := if dot then none else some m.pen}
     return ⟨m,shape,anchor,i⟩
+
+private def compileDrawing (v : Frame) := compileMapped (R := R) v.mapping
 
 end Camera
 
@@ -165,37 +182,48 @@ theorem Camera.compile_paths (s : Scene K R) (n : Nat) :
   suffices h : ∀ d : Figure ℚ R, (Camera.compileDrawing v d).flatMap (fun i => i.shape.contours) =
       d.marks.filterMap (fun m => Camera.contour v m.radius m.geom) from h _
   intro d
-  unfold Camera.compileDrawing
+  unfold Camera.compileDrawing Camera.compileMapped
   generalize (0 : Nat) = idx
   induction d.marks generalizing idx with
   | nil => simp
   | cons m ms ih =>
-    cases he : Camera.contour v m.radius m.geom <;> simp [List.zipIdx, he] <;> exact ih (idx+1)
+    cases he : Camera.Mapping.contour v.mapping m.radius m.geom <;> simp [List.zipIdx, he, Camera.contour] <;> exact ih (idx+1)
 
 def Scene.diagnostics (s : Scene K R) := issuesFor s.projected
 
 def CompiledScene.toIcon (c : CompiledScene R) := Icon.ofShapes c.size (c.items.map Camera.Item.shape)
 
-def CompiledScene.svg (c : CompiledScene R) (s : Style) (ids : R → String) : Xml :=
-  let n := c.size
-  let items := c.items
-  let table := items.toArray
-  let tag := fun (i : Camera.Item R) (node : Xml) =>
-    Xml.elem "g" [("data-refs",String.intercalate " " (i.mark.refs.map ids)),
-      ("data-layer",i.mark.layer),("data-occ",toString i.occurrence)] [node]
-  let body := c.toIcon.svgNodeWith n n s.ink none (fun j node =>
-    match table[j]? with
-    | some item => tag item node
-    | none => node) (some 4)
+def Camera.page (d : Size) (items : List (Camera.Item R)) : Page R :=
+  let tag := fun (i : Camera.Item R) => Element.interactive ⟨i.mark.refs,i.mark.layer,i.occurrence⟩
   let labels := items.filterMap fun item =>
     if item.mark.label.isEmpty then none else
-    let x := min (n - (item.mark.label.length * 8 + 3)) ((⌊item.anchor.1⌋ : ℤ).toNat + 7)
-    let y := max 14 (min (n-2) (if item.anchor.2 > (n : ℚ)/2 then (⌊item.anchor.2⌋ : ℤ).toNat + 19 else (⌊item.anchor.2⌋ : ℤ).toNat - 10))
-    some (tag item (.elem "text" [("x",toString x),("y",toString y),
-      ("font-size","14"),("fill",s.ink),("opacity",Decimal.rounded 4 item.mark.pen.paint.opacity)] [.text item.mark.label]))
-  svgFrame n n 0 0 n n (s.background 0 0 n n ++ [body] ++ labels)
-def CompiledScene.bitmap (c : CompiledScene R) (s : Style) :=
-  iconBitmap {s with size := c.size} c.toIcon
+    let t : Ink.Text := {content := item.mark.label,position := item.anchor
+                         style.paint.opacity := item.mark.pen.paint.opacity}
+    let width := (t.measure bundled).advance
+    let x := max 0 (min (d.width-width-3) (item.anchor.1+7))
+    let y := max 14 (min ((d.height : Rat)-3) (item.anchor.2 +
+      if item.anchor.2 > (d.height : Rat)/2 then 19 else -10))
+    some (tag item (.text {t with position := (x,y)}))
+  {size := d, elements := (items.map fun i => tag i (.shape i.shape)) ++ labels}
+
+def CompiledScene.toPage (c : CompiledScene R) := Camera.page (.square c.size) c.items
+def CompiledScene.svg (c : CompiledScene R) (s : Style) (ids : R → String) : Xml :=
+  c.toPage.svg s ids
+def CompiledScene.bitmap (c : CompiledScene R) (s : Style) := c.toPage.bitmap s
+
+def Camera.inViewport (s : Scene ℚ R) (d : Size) (v : Viewport) : Page R :=
+  let p := page d (compileMapped v.mapping s.drawing)
+  {p with elements := [.clip v.screen (.group p.elements)]}
+
+def Camera.projectPage (s : Scene ℚ R) (st : Style) : Page R :=
+  if st.canvas.isNone then (compileProjected s st.size).toPage else
+  let ((x,y),(u,v)) := s.bounds.getD (fit (s.drawing.geometry.flatMap corners))
+  let k := (if s.bounds.isSome then 1 else 5/4 : Rat) / (if s.zoom > 0 then s.zoom else 1)
+  let side := max |u-x| |v-y|
+  let dim := fun (n : Rat) => k * (if n > 0 then n else if side > 0 then side else 2)
+  let w := dim |u-x|
+  let h := dim |v-y|
+  inViewport s st.dimensions ⟨⟨(x+u-w)/2,(y+v-h)/2,w,h⟩,st.dimensions.rect,st.aspect⟩
 
 def Camera.fitDeferred {α : Type} (xs : List α) (get : α → Scene ℚ R) : Camera.Box :=
   let bounds := xs.foldl (fun (acc : Option (Box2 ℚ)) x =>
@@ -216,8 +244,8 @@ def stages [Projection K] (ds : List (String × Figure K R)) : Panels R :=
   (Panels.mk (ds.map (fun (n,d) => (n,d.scene.projected))) true true).shared
 
 instance : Drawable (Scene K R) where
-  svg s d := (Camera.compile d s.size).svg s (fun _ => "")
-  bitmap s d := (Camera.compile d s.size).bitmap s
+  svg s d := (Camera.projectPage d.projected s).svg s (fun _ => "")
+  bitmap s d := (Camera.projectPage d.projected s).bitmap s
 instance [Projection K] : Drawable (Figure K R) where
   svg s d := Drawable.svg s d.scene
   bitmap s d := Drawable.bitmap s d.scene

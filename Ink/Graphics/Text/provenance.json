@@ -1,0 +1,9 @@
+{
+  "source": "matplotlib/mpl-data/fonts/ttf/DejaVuSans.ttf",
+  "sha256": "3fdf69cabf06049ea70a00b5919340e2ce1e6d02b0cc3c4b44fb6801bd1e0d22",
+  "matplotlib": "3.11.2",
+  "fonttools": "4.68.0",
+  "generator": "python3 scripts/font.py",
+  "glyphs": 943,
+  "license": "LICENSE_DEJAVU"
+}

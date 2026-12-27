@@ -1,3 +1,4 @@
+import Ink.Core.Viewport
 import Ink.Core.Xml
 /-!
 # Rendering foundations, without Mathlib
@@ -62,7 +63,11 @@ structure Style where
   ink : String := "black"
   /-- Colour of the paper, or `none` for a transparent background. -/
   paper : Option String := some "white"
+  canvas : Option Size := none
+  aspect : Aspect := .meet
   deriving Repr
+
+def Style.dimensions (s : Style) := s.canvas.getD (.square s.size)
 
 /-- The paper as a background rectangle, if any. -/
 def Style.background (s : Style) (x y w h : Int) : List Xml :=

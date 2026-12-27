@@ -97,9 +97,8 @@ own settings. Other Drawable values use their own canvas. Give marks stable
 `.ref` values for tracking, not indices. Inspection is player-only.
 Animated SVG fits the largest frame dimensions, including sheets and panels.
 If any cue has a caption, exports reserve a 28 px footer throughout.
-Set `captions := false` to omit it. Native PNG uses small uppercase bitmap
-letters, digits and basic punctuation (other characters become “?”); use
-the default color backend for Unicode and mixed case.
+Set `captions := false` to omit it. Native export uses the [bundled vector face](pages.md)
+for mixed-case captions, Greek and common math symbols.
 
 ## Export
 
@@ -112,7 +111,7 @@ the default color backend for Unicode and mixed case.
 Animated SVG uses discrete visibility changes and needs no encoder. File size
 scales with frame count. `writeFrames` writes numbered PNGs and returns exact
 durations. Color PNGs use `rsvg-convert` for labels and color; choose
-`backend := .native` for grayscale geometry without figure labels.
+`backend := .native` for grayscale with bundled labels.
 GIF and MP4 centre each frame without rescaling on the common canvas sized to the maximum width and height,
 then use temporary PNGs and FFmpeg (libx264 for MP4). GIF timing is in
 centiseconds; 25 fps works well. Unequal holds are rounded cumulatively to

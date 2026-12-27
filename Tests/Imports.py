@@ -30,7 +30,7 @@ check('Ink.Graphics', graphics)
 assert 'Ink.Graphics.Raster' not in check('Ink.Graphics.Svg', graphics)
 check('Ink.Construction', math)
 check('Ink.Motion', ['Mathlib', 'Ink.Motion'])
-check('Ink.Animation.Output', math + graphics + ['Ink.Figure', 'Ink.Motion', 'Ink.Animation'])
+check('Ink.Animation.Output', math + graphics + ['Ink.Page', 'Ink.Interaction', 'Ink.Figure', 'Ink.Motion', 'Ink.Animation'])
 
 # The axiom audit imports Ink. No source module may sit outside that closure.
 imports['Ink'] = re.findall(r'^(?:public )?import (\S+)', (root / 'Ink.lean').read_text(), re.M)

@@ -80,7 +80,7 @@ endpoints. Use `.only` for marks sharing **any** selected reference.
 | Observe | `.seenFrom ⟨approx⟩` with approx : K → ℚ; `.bound r`, `.window lo hi` (enclosing square), `.zoom z`, `.scene.diagnostics` |
 | Attach meaning | `.ref`, `.refs`, `.mapRefs`, `.references`, `.highlight`, `.only`, `.scene.property`, `.dependsOn`, `.dependencies`, `.dependents` |
 | Extend | Implement `ToFigure K MyType` and, for direct rendering, `Projection K`. See Chord in the test. No viewer dependency in the plane module. |
-| Output | `writeSvg` for labeled vectors; `writePng` for pure Lean grayscale geometry; `writeColorPng` for labeled color via optional rsvg-convert (`lake env lean Tests/Color.lean`) |
+| Output | `writeSvg` for labeled vectors; `writePng` for pure Lean grayscale with bundled labels; `writeColorPng` for labeled color via optional rsvg-convert (`lake env lean Tests/Color.lean`) |
 
 Use `Figure.polyline [A,B,P]` for mathematical points. The older
 `Ink.polyline first rest` still produces a Term. A Figure doesn't require a
