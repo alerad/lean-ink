@@ -50,10 +50,10 @@ the remeasured result. `wrap` breaks on spaces, leaving long words intact;
 `truncate` shortens by code point. Use positive sizes and nonnegative boxes.
 
 Native pixels and SVG `.outlines` use the page's vector font. The regular
-[DejaVu Sans subset](../Ink/Graphics/Text/LICENSE_DEJAVU) includes Latin,
+[DejaVu Sans subset](../assets/fonts/dejavu/LICENSE_DEJAVU) includes Latin,
 Greek, digits, arrows and math symbols. Missing characters use U+FFFD.
 Run `python3 scripts/font.py` to regenerate the checked-in outlines and
-kerning; [provenance](../Ink/Graphics/Text/provenance.json) records versions.
+kerning; [provenance](../assets/fonts/dejavu/provenance.json) records versions.
 The alternative `bitmapFont` uses the original 3×5 cells. These are single
 faces, not shaping engines: no script shaping, automatic weight/italic
 selection or formula layout. SVG `.live` keeps selectable text, family,

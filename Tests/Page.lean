@@ -38,7 +38,7 @@ end PageTest
 -- Reject partial path parses; check the supplied glyph boxes against all
 -- endpoints and controls (lines and quadratics in the bundled face).
 #eval show IO Unit from do
-  for row in (include_str "../Ink/Graphics/Text/sans.txt").splitOn "\n" do
+  for row in (include_str "../assets/fonts/dejavu/sans.txt").splitOn "\n" do
     if row.isEmpty then continue
     let [code,_,_,_,_,_,path] := row.splitOn "|" | throw <| IO.userError "bad glyph row"
     let some g := bundled.lookup (Char.ofNat (code.toNat?.getD 0)) |

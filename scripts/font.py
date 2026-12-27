@@ -8,7 +8,7 @@ from fontTools.pens.boundsPen import ControlBoundsPen
 from fontTools.pens.transformPen import TransformPen
 
 src = Path(matplotlib.get_data_path()) / 'fonts/ttf'
-out = Path(__file__).resolve().parents[1] / 'Ink/Graphics/Text'
+out = Path(__file__).resolve().parents[1] / 'assets/fonts/dejavu'
 license_text = (src / 'LICENSE_DEJAVU').read_text()
 (out / 'LICENSE_DEJAVU').write_text(''.join(line.rstrip() + '\n' for line in license_text.splitlines()))
 font = TTFont(src / 'DejaVuSans.ttf')

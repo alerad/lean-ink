@@ -17,7 +17,7 @@ structure VectorFont where
 
 private def number (s : String) : Rat := (s.toInt?.getD 0 : Int)
 private def glyphs : Std.HashMap Nat Glyph :=
-  ((include_str "sans.txt").splitOn "\n").foldl (fun m row =>
+  ((include_str "../../../assets/fonts/dejavu/sans.txt").splitOn "\n").foldl (fun m row =>
     match row.splitOn "|" with
     | [c,a,x,y,u,v,path] =>
       m.insert (c.toNat?.getD 0) ⟨(Svg.pathData path).1,number a,
@@ -25,7 +25,7 @@ private def glyphs : Std.HashMap Nat Glyph :=
     | _ => m) {}
 
 private def pairs : Std.HashMap (Nat × Nat) Rat :=
-  ((include_str "kern.txt").splitOn "\n").foldl (fun m row =>
+  ((include_str "../../../assets/fonts/dejavu/kern.txt").splitOn "\n").foldl (fun m row =>
     match row.splitOn "|" with
     | [a,b,k] => m.insert (a.toNat?.getD 0,b.toNat?.getD 0) (number k)
     | _ => m) {}
