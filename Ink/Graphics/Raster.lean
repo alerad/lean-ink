@@ -326,6 +326,7 @@ def strokePolys (st : Stroke) (tol : Float) (P : Poly) : Array (Array F2) := Id.
 /-- **Dash a polyline**: the pieces under the "on" lengths of the pattern, starting `offset`
 into it. A zero-length dash is a single point (drawn by round and square caps). -/
 def dash (pattern : Array Float) (offset : Float) (P : Poly) : Array Poly := Id.run do
+  let pattern := if pattern.size % 2 == 1 then pattern ++ pattern else pattern
   let total := pattern.foldl (· + ·) 0
   if total ≤ 0 || P.pts.size < 2 then return #[P]
   let mut off := offset - (offset / total).floor * total

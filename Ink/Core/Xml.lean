@@ -165,7 +165,8 @@ def quoted : Parser String := do
 /-- Skip a `DOCTYPE`, including a bracketed internal subset. -/
 partial def doctype : Parser Unit := do
   let rec go (depth : Nat) : Parser Unit := do
-    match ← peek? with
+    if ← startsWith "<!--" then skip 4; let _ ← upTo "-->"; go depth
+    else match ← peek? with
     | some '[' => skip; go (depth + 1)
     | some ']' => skip; go (depth - 1)
     | some '>' => skip; if depth > 0 then go depth

@@ -128,7 +128,16 @@ def toRows (b : Bitmap) : String :=
 
 end Bitmap
 
-/-- A rational as a float. -/
-def ratToFloat (q : Rat) : Float := Float.ofInt q.num / q.den.toFloat
+/-- A rational as a float, scaling large numerators and denominators together to avoid `∞ / ∞ = NaN`. -/
+def ratToFloat (q : Rat) : Float :=
+  let an := q.num.natAbs
+  let d := q.den
+  let bits := max an.log2 d.log2
+  if bits < 500 then
+    Float.ofInt q.num / d.toFloat
+  else
+    let shift := bits - 500
+    let v := (an >>> shift).toFloat / (d >>> shift).toFloat
+    if q.num < 0 then -v else v
 
 end Ink

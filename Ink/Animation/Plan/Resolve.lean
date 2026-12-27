@@ -104,16 +104,18 @@ where
 
 /-- Reverse dependency slice in execution order. Keep all contributing steps
 for a multi-mark handle, never reselect a producer's compact alternative. -/
-def focus [BEq R] (id : String) (p : Selected R) (external : List R := []) : Except String (Selected R) := do
+def focus [BEq R] (id : String) (p : Selected R) (external : List R := [])
+    (hideGuides : Bool := false) : Except String (Selected R) := do
   let (prior, some (target, deps)) := locate id p | throw s!"unreachable focus: {id}"
   let mut needed := deps
   let mut internal := []
   for s in target.steps do
-    needed := needed ++ s.dependsOn.filter (!internal.contains ·)
-    internal := provides s ++ internal
+    if !(hideGuides && s.kind == .guide) then
+      needed := needed ++ s.dependsOn.filter (!internal.contains ·)
+      internal := provides s ++ internal
   let mut setup := []
   for s in prior.reverse do
-    if (provides s).any needed.contains then
+    if !(hideGuides && s.kind == .guide) && (provides s).any needed.contains then
       needed := needed ++ s.dependsOn
       let still := (s.clip Time.finish).faint
       setup := Selected.step {s with clip := Animation.constant still, duration := 1/4} :: setup
@@ -143,7 +145,7 @@ def Plan.resolve [BEq R] (sc : Scope) (p : Plan R) (external : List R := []) : E
   | .error e => .error e
   | .ok _ => match sc.focus with
     | none => .ok ⟨tree, sc.guideMode⟩
-    | some id => do return ⟨← tree.focus id external, sc.guideMode⟩
+    | some id => do return ⟨← tree.focus id external (sc.guideMode == .hide), sc.guideMode⟩
 
 abbrev Plan.applyScope [BEq R] (sc : Scope) (p : Plan R) := p.resolve sc
 end Ink

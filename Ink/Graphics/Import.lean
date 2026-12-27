@@ -134,7 +134,9 @@ def apply (tag : String) (p : Props) (k v : String) : M Props := do
   | "stroke" => match ← paint v with
     | some c => return { p with stroke := c } | none => bad
   | "color" => match color? v with
-    | some (some c) => return { p with color := c } | _ => bad
+    | some (some .current) => return p
+    | some (some c) => return { p with color := c }
+    | _ => bad
   | "fill-opacity" => match unit? v with
     | some a => return { p with fillOpacity := a } | none => bad
   | "stroke-opacity" => match unit? v with
@@ -175,8 +177,10 @@ def apply (tag : String) (p : Props) (k v : String) : M Props := do
   | _ => bad
 
 /-- The properties of an element: its parent's, then its attributes, then its `style`. Also
-whether it is hidden by `display: none`. -/
-def props (tag : String) (p : Props) (attrs : List (String × String)) : M (Props × Bool) := do
+whether it is hidden by `display: none`, and the resolved declarations (`style` overrides
+attributes). -/
+def props (tag : String) (p : Props) (attrs : List (String × String)) :
+    M (Props × Bool × List (String × String)) := do
   -- Resolve the cascade before composing inherited opacity and transforms.
   let st := ((attrs.lookup "style").map styleDecls).getD []
   let decls := (attrs.filter (·.1 != "style") ++ st).reverse.eraseDupsBy (fun a b => a.1 == b.1) |>.reverse
@@ -190,7 +194,7 @@ def props (tag : String) (p : Props) (attrs : List (String × String)) : M (Prop
         "marker", "vector-effect", "paint-order", "mix-blend-mode", "isolation"] then
       if v.trimAscii.toString != "none" then note s!"{tag}: `{k}` not modelled, ignored"
     else note s!"{tag}: attribute `{k}` not modelled, ignored"
-  return (p, hidden)
+  return (p, hidden, decls)
 
 /-- A length attribute, `0` when absent. -/
 def len (tag : String) (attrs : List (String × String)) (k : String) : M Rat := do
@@ -291,7 +295,7 @@ partial def walk (active : List String) (depth : Nat) (p : Props) (x : Xml) : M 
     let tag := Xml.localName name
     if tag ∈ silent then return #[]
     if depth > 64 then note "elements nested deeper than 64 levels skipped"; return #[]
-    let (p, hidden) ← props tag p attrs
+    let (p, hidden, decls) ← props tag p attrs
     if hidden then return #[]
     match tag with
     | "svg" | "g" | "a" | "switch" =>
@@ -308,7 +312,7 @@ partial def walk (active : List String) (depth : Nat) (p : Props) (x : Xml) : M 
         out := out ++ (← walk active (depth + 1) p c)
       return out
     | "path" | "rect" | "circle" | "ellipse" | "line" | "polyline" | "polygon" =>
-      let cs ← contours tag attrs
+      let cs ← contours tag decls
       let s := shape tag p cs (attrs.lookup "id")
       if p.opacity < 1 && s.fill.isSome && s.stroke.isSome then
         note s!"{tag}: element opacity applied to fill and stroke separately (overlaps differ)"
@@ -322,7 +326,7 @@ partial def walk (active : List String) (depth : Nat) (p : Props) (x : Xml) : M 
       | some target =>
         if Xml.localName target.name == "symbol" then
           note "use: a `symbol` (with its own viewport) skipped"; return #[]
-        let tx ← len tag attrs "x"; let ty ← len tag attrs "y"
+        let tx ← len tag decls "x"; let ty ← len tag decls "y"
         let p := if tx = 0 ∧ ty = 0 then p else { p with xf := p.xf ++ [.matrix 1 0 0 1 tx ty] }
         walk (href :: active) (depth + 1) p target
     | "defs" | "symbol" | "clipPath" | "mask" | "pattern" | "marker" | "linearGradient"
