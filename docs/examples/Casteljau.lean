@@ -28,4 +28,4 @@ def curve (t : ℚ) : Figure ℚ :=
 
 -- Run with lake env lean --run docs/examples/Casteljau.lean
 def main : IO Unit :=
-  writeGif "docs/casteljau.gif" curve { duration := 6, playback := .pingPong, style := { size := 320 } }
+  writeGif "docs/assets/casteljau.gif" curve { duration := 6, playback := .pingPong, style := { size := 320 } }

@@ -18,6 +18,8 @@ def B : Point ℚ := ⟨1, 0⟩
 #draw ((Ink.segment A B).blue + (draw A).red + draw B)
 ```
 
+![A blue horizontal segment with a red point on the left and a black point on the right](assets/first-step1.svg)
+
 You should see a horizontal segment with a red point on the left. The type `Point ℚ` gives both coordinates exact rational values. The `+` operator stacks drawings in order. The points appear on top because they come last.
 
 ## 2. Choose a side
@@ -28,6 +30,8 @@ def upper : CircularArc ℚ :=
 
 #draw (draw upper + (Ink.segment A B).dashed)
 ```
+
+![An upper semicircular arc over a dashed horizontal diameter](assets/first-step2.svg)
 
 Read the nested brackets from the inside out. The center is `⟨0, 0⟩`. The next field holds the **squared radius**. The arc adds its start, finish and direction.
 
@@ -44,6 +48,8 @@ def viewAt (p : Point ℚ) :=
 #draw (viewAt (tip (Time.clamp (1/2))))
 #eval tip (Time.clamp (1/2))
 ```
+
+![A red point at (3/5, 4/5) on the upper semicircle, past the top, joined to the left endpoint by a blue segment](assets/first-step3.svg)
 
 Look at the point before reading the coordinates. Did you expect it at the top?
 
@@ -65,6 +71,8 @@ def movie := Animation.map viewAt tip
 
 #animate movie with { playback := .pingPong }
 ```
+
+![A red point traveling back and forth along the gray upper semicircle with a blue chord from the left endpoint](assets/first-movie.gif)
 
 The player moves the point out and back. Scrub to a frame. The gray guide stays fixed while the blue segment changes.
 

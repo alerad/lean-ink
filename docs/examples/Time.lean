@@ -21,4 +21,4 @@ def track := (dotQ.retime Easing.smoothstep).map fun p =>
 
 -- Run with lake env lean --run docs/examples/Time.lean
 def main : IO Unit :=
-  writeAnimatedSvg "out/track.svg" track { playback := .pingPong }
+  writeGif "docs/assets/track.gif" track { playback := .pingPong, duration := 3, fps := 25, style := { size := 260 } }

@@ -38,6 +38,8 @@ example : lens.red.support = lens.support := by simp
 #eval writeSvg "out/lens.svg" lens {size := 512}
 ```
 
+![Two intersecting circles, blue and purple, with a dashed gray segment between their centers and a red vertical chord joining labeled intersections P and Q](assets/lens.svg)
+
 ## From marks to meaning
 
 ```lean
@@ -52,6 +54,8 @@ def scene := named.scene |>.describe .p "Upper intersection"
 #explore (scene.beside scene.graph).linked
 #explore (stages [("Centers", points [A,B]), ("Lens", lens)])
 ```
+
+![The named geometry side by side with its linked dependency graph from centers a and b to intersections p and q](assets/lens-scene.svg)
 
 Hover or focus a mark, click to pin it, Shift-click to add, drag to pan,
 Escape to reset. Use `.layer "guides"` to make a group toggleable. The

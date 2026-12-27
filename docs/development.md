@@ -37,6 +37,7 @@ Run from the repository root. Each example’s `main` names the output file. GIF
 for name in Diameter Bisector Casteljau Leaf Symmetry SvgProof Time; do
   lake env lean --run "docs/examples/$name.lean" || exit 1
 done
+lake env lean --run scripts/GenDocsAssets.lean
 ```
 
 [Docs index](README.md)

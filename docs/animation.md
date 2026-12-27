@@ -12,6 +12,8 @@ def slider := travel.smoothstep.map fun p => (point p).red.label "P"
 #animate slider with {duration := 4, fps := 25, playback := .pingPong}
 ```
 
+![A labeled red point P easing smoothly back and forth horizontally](assets/slider.gif)
+
 Run `lake build Ink`, then open [the examples](../Tests/Animation.lean)
 in Lean and put the cursor on a `#animate` command. Press Play, scrub or step
 through frames. Click a mark to pin it, Shift-click to add another, drag to
@@ -139,6 +141,8 @@ def stroke := sweepArc exampleArc + (followArc exampleArc).map (fun p => (point 
 example (t : Time) : exampleArc.On (followArc exampleArc t) :=
   followArc_on exampleArc (by norm_num [CircularArc.Valid, Circle.On, dist2, exampleArc]) t
 ```
+
+![A quarter-circle arc sweeping counterclockwise from (1, 0) to (0, 1) led by a red point](assets/compass-arc.gif)
 
 `followArc` moves a point; `sweepArc` draws a single growing circular arc.
 For a valid arc, `Animation.sweepArc_support_subset` puts each frame inside

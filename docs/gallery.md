@@ -20,7 +20,7 @@ A captioned timeline holds the intersections longer than the opening segment. Th
 
 ## 3. How does a point follow a Bézier curve?
 
-![Three levels of linear interpolation drawing a cubic](casteljau.gif)
+![Three levels of linear interpolation drawing a cubic](assets/casteljau.gif)
 
 [Casteljau.lean](examples/Casteljau.lean)
 
@@ -51,6 +51,8 @@ The lattice stores twice the axis coordinate. Change 5 to 4 throughout the tile 
 A path literal becomes a construction. First check that conversion succeeded, then prove the outline correspondence and test reflection about the middle of the canvas. Move one corner. An asymmetric path can still convert perfectly.
 
 ## 7. Does slowing down change where you go?
+
+![A red point eases smoothly along the diagonal from (0, 0) to (1, 1)](assets/track.gif)
 
 [Time.lean](examples/Time.lean) · [Time and support](semantics.md)
 

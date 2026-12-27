@@ -26,6 +26,8 @@ def sceneForInspection :=
 #explore sceneForInspection.graph
 ```
 
+![The gray guide circle and red point P beside their dependency graph linking tip to guide](assets/explore-scene.svg)
+
 A reference identifies a logical object. Several marks can share one. The edges come from `dependsOn`. The declaration displayed by `evidence` is a link you chose. The widget does not check its applicability to this point.
 
 ## Compare a stroke with two shorter strokes
@@ -75,5 +77,7 @@ Use `.once` for an endpoint you need to see. For a plain animation, a one-frame 
 ## Keep two views aligned
 
 Use `#explore (stages [("Start", viewAt A), ("Finish", viewAt B)])` in the first example. The views share a window. For a movie, set `camera := .fixed ((-2,-2),(2,2))` to lock the world coordinates.
+
+![Start and Finish views of the semicircle construction rendered side by side in a shared coordinate window](assets/stages.svg)
 
 [Docs index](README.md)
