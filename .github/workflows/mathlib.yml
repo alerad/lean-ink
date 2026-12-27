@@ -1,0 +1,76 @@
+name: Update Mathlib
+on:
+  schedule:
+    - cron: '23 6 * * 1'
+  workflow_dispatch:
+
+concurrency: mathlib-update
+permissions:
+  contents: read
+
+jobs:
+  check:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    outputs:
+      tag: ${{ steps.select.outputs.tag }}
+      manifest: ${{ steps.test.outputs.manifest }}
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+      - id: select
+        name: Check latest stable release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          repo=leanprover-community/mathlib4
+          release=$(gh api "repos/$repo/releases/latest" --jq .tag_name)
+          toolchain=$(gh api "repos/$repo/contents/lean-toolchain?ref=$release" --jq .content | base64 -d)
+          tag=$(python3 scripts/update_mathlib.py "$release" "$toolchain")
+          if [[ -n "$tag" ]] && gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/update/mathlib-$tag" >/dev/null 2>&1; then
+            tag=''
+          fi
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+      - uses: ./.github/actions/elan
+        if: steps.select.outputs.tag != ''
+      - id: test
+        name: Resolve pins and run full CI before proposing an update
+        if: steps.select.outputs.tag != ''
+        run: |
+          lake update mathlib
+          git add lakefile.toml lean-toolchain lake-manifest.json
+          bash scripts/ci.sh
+          echo "manifest=$(base64 -w0 lake-manifest.json)" >> "$GITHUB_OUTPUT"
+
+  publish:
+    needs: check
+    if: needs.check.outputs.tag != ''
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - name: Publish tested branch and request review
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.check.outputs.tag }}
+          MANIFEST: ${{ needs.check.outputs.manifest }}
+        run: |
+          python3 scripts/update_mathlib.py "$TAG" "leanprover/lean4:$TAG"
+          echo "$MANIFEST" | base64 -d > lake-manifest.json
+          branch="update/mathlib-$TAG"
+          title="Update Lean and Mathlib to $TAG"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git switch -c "$branch"
+          git add lean-toolchain lakefile.toml lake-manifest.json README.md docs/development.md
+          git commit -m "$title"
+          git push origin "$branch"
+          url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/compare/main...$branch?expand=1"
+          echo "[Review $TAG]($url)" >> "$GITHUB_STEP_SUMMARY"
+          gh pr create --base main --head "$branch" --title "$title" \
+            --body "Build, axiom audit, placeholder check, tests and documentation passed: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" ||
+            echo "::warning::Could not open PR automatically; review the tested update at $url"

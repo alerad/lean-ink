@@ -40,3 +40,20 @@ done
 ```
 
 [Docs index](README.md)
+
+## Continuous integration
+
+[Ink CI](../.github/workflows/ci.yml) runs on pushes, pull requests and manual dispatch.
+Run `bash scripts/ci.sh` in a Lake checkout with the tools above (the Linux runner
+uses system Python for Pillow). The source gate rejects the standalone words
+`sorry`, `admit`, `sorryAx` and `axiom` in tracked Lean files, including comments.
+[The audit](../scripts/Audit.lean) checks transitive axiom dependencies of all
+declarations defined by Ink modules, including private ones. Only `propext`,
+`Classical.choice` and `Quot.sound` are allowed. The import test checks that
+the root module covers every library file.
+
+[Update Mathlib](../.github/workflows/mathlib.yml) checks stable releases each
+Monday at 06:23 UTC or on manual dispatch from main. A newer release must pass
+the same checks before a versioned branch is pushed. The workflow tries to open
+a PR and includes a manual comparison link in the run summary if Actions cannot
+create PRs. Nothing is merged automatically. Failed upgrades leave main unchanged.
