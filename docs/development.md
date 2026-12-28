@@ -71,3 +71,20 @@ external encoders. Those checks don't drive a live editor. In VS Code open
 point passes both checks. Drag inside the circle; circle incidence should
 fail while collinearity stays true. Release and check that the last position
 sticks. Open [Diameter.lean](examples/Diameter.lean) and scrub the player.
+
+## Documentation site
+
+Edit the Markdown in `docs/`, not the generated files in `site/content/`.
+With Node.js 24, run from the repository root:
+
+```sh
+cd site
+npm ci
+npm run dev
+```
+
+Restart the dev server after editing Markdown or Lean examples to refresh the
+generated pages. Run `npm run build` and then `npm run preview` to test the
+production site under `/lean-ink/`. The Pages workflow builds from the same
+sources and publishes from `main`. The install section comes from the repository
+README; the release notes come from the changelog.

@@ -2,7 +2,7 @@
 
 **A visual language for mathematics in Lean 4.** Define a point once. Draw it, move it, and prove what stays true as it moves.
 
-[Try it](README.md#try-it) · [Gallery](docs/gallery.md) · [API map](docs/api.md) · [Guides](docs/README.md) · [Release notes](CHANGELOG.md)
+[Interactive docs](https://alerad.github.io/lean-ink/) · [Try it](README.md#try-it) · [Gallery](docs/gallery.md) · [API map](docs/api.md) · [Guides](docs/README.md) · [Release notes](CHANGELOG.md)
 
 ## Can you move P without changing the angle?
 
@@ -14,7 +14,7 @@ In [Diameter.lean](docs/examples/Diameter.lean), the same function, `tip`, suppl
 
 ## Try it
 
-Install [elan](https://github.com/leanprover/elan) and Git. While the repository is private, sign in to GitHub for HTTPS Git access. In a terminal (including PowerShell):
+Install [elan](https://github.com/leanprover/elan) and Git. In a terminal (including PowerShell):
 
 ```sh
 git clone --branch v0.1.0 https://github.com/alerad/lean-ink.git
