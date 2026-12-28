@@ -2,16 +2,28 @@
   --vp-c-bg: #fcfaf5;
   --vp-c-bg-alt: #f5f2eb;
   --vp-c-bg-soft: #f3f0e9;
+  --vp-code-bg: var(--vp-c-bg-soft);
   --vp-c-text-1: #192e42;
-  --blue: #2456ad;
+  --vp-c-text-2: #3e5062;
+  --vp-c-text-3: #536172;
+  --blue: #174c9c;
   --red: #b73f25;
   --vp-c-brand-1: var(--blue);
   --vp-c-brand-2: var(--red);
   --vp-font-family-mono: 'JetBrains Mono Variable', monospace;
   --book: 'Source Serif 4 Variable', Georgia, serif;
 }
-.dark {
-  --blue: #98bbff;
+/* Override the paper palette together with the foreground and code theme. */
+:root.dark {
+  --vp-c-bg: #101721;
+  --vp-c-bg-alt: #0c121b;
+  --vp-c-bg-soft: #192433;
+  --vp-c-bg-elv: #192433;
+  --vp-c-text-1: #f5f4ef;
+  --vp-c-text-2: #c9d4e2;
+  --vp-c-text-3: #aebed1;
+  --vp-c-divider: #354458;
+  --blue: #9cc7ff;
   --red: #ff967b;
   --vp-c-brand-1: var(--blue);
   --vp-c-brand-2: var(--red);

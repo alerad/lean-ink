@@ -6,7 +6,11 @@ export default defineConfig({
   description: 'Draw, animate and prove mathematics in Lean 4.',
   base: '/lean-ink/',
   srcDir: 'content',
-  markdown: { config: md => md.use(katex) },
+  appearance: 'dark',
+  markdown: {
+    theme: { light: 'github-light-high-contrast', dark: 'github-dark-high-contrast' },
+    config: md => md.use(katex),
+  },
   themeConfig: {
     search: { provider: 'local' },
     socialLinks: [{ icon: 'github', link: 'https://github.com/alerad/lean-ink' }],
